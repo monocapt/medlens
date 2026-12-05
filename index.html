@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="description" content="MedLens patient medication organiser with interactive dashboard, OCR scan, hybrid medicine search, dose reminders, prescriptions, safety checks and nearby pharmacy finder." />
+<meta name="application-name" content="MedLens" />
+<title>MedLens — Patient Medication Guide & Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+  :root {
+    --ink: #122830;
+    --ink-soft: #3f5860;
+    --muted: #657b82;
+    --line: #e1ecea;
+    --paper: #f3f7f6;
+    --surface: #ffffff;
+    --surface-2: #f8fbfa;
+    --sidebar-bg: #0e2a30;
+    --sidebar-hover: #173d44;
+    --teal: #0f766e;
+    --teal-2: #0b5d57;
+    --teal-glow: rgba(15, 118, 110, 0.16);
+    --mint: #dff5ef;
+    --mint-ink: #0b635b;
+    --blue: #e7f1ff;
+    --blue-ink: #1e56a0;
+    --amber: #fff4db;
+    --amber-ink: #8a6116;
+    --rose: #ffefec;
+    --rose-ink: #b04133;
+    --shadow: 0 10px 30px rgba(14, 42, 48, 0.06);
+    --shadow-lg: 0 20px 45px rgba(14, 42, 48, 0.12);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  [data-theme="dark"] {
+    --ink: #e8f2f1;
+    --ink-soft: #bfd1cf;
+    --muted: #8ea7a5;
+    --line: #213a40;
+    --paper: #0b181c;
+    --surface: #122429;
+    --surface-2: #172e34;
+    --sidebar-bg: #081519;
+    --sidebar-hover: #132c32;
+    --teal: #14b8a6;
+    --teal-2: #0d9488;
+    --teal-glow: rgba(20, 184, 166, 0.2);
+    --mint: #133b38;
+    --mint-ink: #6ee7d8;
+    --blue: #152b44;
+    --blue-ink: #7bb8ff;
+    --amber: #3a2d13;
+    --amber-ink: #fbbf24;
+    --rose: #3b1c1a;
+    --rose-ink: #fda4af;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 24px 55px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Fix Google Translate injected banner shifting layout */
+  .goog-te-banner-frame.skiptranslate,
+  .VIpgJd-ZVi9od-ORHb-OEVmcd,
+  iframe.skiptranslate { display: none !important; }
+  body { top: 0 !important; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .app { min-height: 100vh; display: grid; grid-template-columns: 260px minmax(0, 1fr); }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar-bg);
+    color: #d5e7e5;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+  .brandmark {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: linear-gradient(135deg, #2dd4bf, #0f766e);
+    color: #fff; display: grid; place-items: center;
+    font-size: 20px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(20, 184, 166, 0.35);
+    flex-shrink: 0;
+  }
+  .brand strong { font: 800 19px 'Manrope', sans-serif; letter-spacing: -0.6px; color: #fff; display: block; }
+  .brand small { display: block; font-size: 10px; color: #8cb5b4; letter-spacing: 1.4px; text-transform: uppercase; margin-top: 2px; }
+
+  .nav-label { font-size: 10px; color: #7da5a4; letter-spacing: 1.5px; text-transform: uppercase; padding: 0 12px; margin: 2px 0 8px; font-weight: 700; }
+  .nav { display: grid; gap: 4px; }
+  .nav button {
+    border: 0; background: transparent; color: #bed6d4;
+    padding: 11px 13px; text-align: left; border-radius: 12px;
+    display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500;
+    transition: all 0.18s ease; position: relative;
+  }
+  .nav button:hover { background: var(--sidebar-hover); color: #fff; transform: translateX(2px); }
+  .nav button.active { background: #dff5ef; color: #0a5c54; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); }
+  .nav .ico { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .nav .badge {
+    margin-left: auto; font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); color: #d5e7e5;
+  }
+  .nav button.active .badge { background: rgba(15, 118, 110, 0.16); color: #0a5c54; }
+
+  .side-bottom { margin-top: auto; display: grid; gap: 10px; }
+  .privacy-mini {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 13px; border-radius: 14px; color: #d1e3e1;
+  }
+  .privacy-mini strong { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #fff; }
+  .privacy-mini p { font-size: 11px; line-height: 1.5; color: #9ec0be; margin: 6px 0 0; }
+
+  /* Main Area & Topbar */
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 70px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; position: sticky; top: 0; z-index: 20; gap: 14px;
+  }
+  .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mobile-menu-btn {
+    display: none; border: 1px solid var(--line); background: var(--surface);
+    width: 38px; height: 38px; border-radius: 10px; place-items: center; font-size: 18px;
+  }
+  .crumb { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb b { color: var(--ink); font-weight: 700; }
+  .top-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .today { font-size: 12px; color: var(--muted); padding: 6px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; }
+  .lang-select {
+    max-width: 130px; border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 10px; background: var(--surface); font-size: 12px; outline: none;
+  }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface);
+    display: grid; place-items: center; font-size: 15px; transition: 0.18s;
+  }
+  .icon-btn:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-1px); }
+  .avatar {
+    width: 37px; height: 37px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--mint); color: var(--mint-ink);
+    font-weight: 800; font-size: 13px; border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--line); cursor: pointer;
+  }
+
+  /* Content & Views */
+  .content { max-width: 1420px; width: 100%; margin: 0 auto; padding: 28px 32px 56px; flex: 1; }
+  .view { display: none; animation: viewIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+  .view.active { display: block; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+  .eyebrow { font-size: 10px; letter-spacing: 1.7px; text-transform: uppercase; color: var(--teal); font-weight: 800; margin-bottom: 6px; }
+  .page-head h1 { font: 800 26px 'Manrope', sans-serif; letter-spacing: -0.7px; margin: 0; }
+  .page-head p { color: var(--muted); margin: 6px 0 0; line-height: 1.55; max-width: 680px; }
+  .head-actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+
+  /* Buttons */
+  .btn {
+    border: 0; border-radius: 11px; padding: 10px 15px;
+    font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.18s ease; white-space: nowrap;
+  }
+  .btn.primary { background: var(--teal); color: #fff; box-shadow: 0 5px 15px var(--teal-glow); }
+  .btn.primary:hover { background: var(--teal-2); transform: translateY(-1px); }
+  .btn.secondary { background: var(--mint); color: var(--mint-ink); }
+  .btn.secondary:hover { filter: brightness(0.96); transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--teal); background: var(--surface-2); }
+  .btn.danger { background: var(--rose); color: var(--rose-ink); }
+  .btn.danger:hover { filter: brightness(0.95); }
+  .btn.small { padding: 7px 11px; font-size: 11px; border-radius: 9px; }
+  .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none !important; }
+
+  /* Grid & Cards */
+  .grid { display: grid; gap: 18px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px; min-width: 0;
+  }
+  .stat {
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.2s ease; text-align: left; width: 100%;
+  }
+  .stat:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .stat-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+  .stat-icon.mint { background: var(--mint); color: var(--mint-ink); }
+  .stat-icon.blue { background: var(--blue); color: var(--blue-ink); }
+  .stat-icon.amber { background: var(--amber); color: var(--amber-ink); }
+  .stat-icon.rose { background: var(--rose); color: var(--rose-ink); }
+  .stat small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .stat strong { display: block; font: 800 25px 'Manrope', sans-serif; margin-top: 2px; letter-spacing: -1px; line-height: 1.1; }
+  .stat .stat-sub { display: block; font-size: 10px; color: var(--teal); margin-top: 3px; font-weight: 600; }
+
+  .dashboard-grid { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.9fr); align-items: start; }
+  .two-col { grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr); align-items: start; }
+  .scan-layout { grid-template-columns: minmax(0, 1.1fr) minmax(290px, 0.85fr); align-items: start; }
+
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card-head h2 { font: 800 15px 'Manrope', sans-serif; margin: 0; }
+  .muted { color: var(--muted); }
+  .tiny { font-size: 11px; color: var(--muted); }
+
+  /* Adherence Widget */
+  .adherence-wrap { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 18px; align-items: center; }
+  .ring-box { position: relative; width: 122px; height: 122px; display: grid; place-items: center; }
+  .ring-box svg { transform: rotate(-90deg); width: 122px; height: 122px; }
+  .ring-bg { fill: none; stroke: var(--line); stroke-width: 10; }
+  .ring-fg { fill: none; stroke: var(--teal); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ring-center { position: absolute; text-align: center; }
+  .ring-center strong { display: block; font: 800 23px 'Manrope', sans-serif; line-height: 1; }
+  .ring-center span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .weekly-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; height: 68px; margin-top: 12px; padding-top: 6px; }
+  .w-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .w-bar-track { width: 100%; max-width: 24px; height: 46px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; display: flex; align-items: flex-end; }
+  .w-bar-fill { width: 100%; background: linear-gradient(180deg, #14b8a6, #0f766e); border-radius: 6px; transition: height 0.45s ease; min-height: 2px; }
+  .w-bar-col.today .w-bar-track { border-color: var(--teal); }
+  .w-bar-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .w-bar-col.today .w-bar-label { color: var(--teal); font-weight: 800; }
+
+  /* Quick Actions */
+  .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .quick {
+    padding: 15px 12px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface-2); text-align: left; transition: all 0.2s ease;
+  }
+  .quick:hover { border-color: var(--teal); background: var(--surface); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .quick .qicon {
+    width: 36px; height: 36px; border-radius: 11px; background: var(--mint);
+    display: grid; place-items: center; font-size: 17px; margin-bottom: 10px;
+  }
+  .quick b { display: block; font-size: 12px; color: var(--ink); }
+  .quick small { display: block; color: var(--muted); font-size: 10px; line-height: 1.4; margin-top: 4px; }
+
+  /* Lists, Pills, Notices */
+  .notice {
+    display: flex; gap: 12px; padding: 14px 15px; border-radius: 14px;
+    background: var(--amber); border: 1px solid color-mix(in srgb, var(--amber-ink) 22%, transparent);
+    color: var(--amber-ink); line-height: 1.5; font-size: 12px;
+  }
+  .notice.danger { background: var(--rose); color: var(--rose-ink); border-color: color-mix(in srgb, var(--rose-ink) 25%, transparent); }
+  .notice.good { background: var(--mint); color: var(--mint-ink); border-color: color-mix(in srgb, var(--mint-ink) 22%, transparent); }
+  .notice .nicon { font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+  .notice strong { display: block; margin-bottom: 2px; }
+
+  .list { display: grid; gap: 9px; }
+  .list-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--line); background: var(--surface-2);
+    padding: 12px 13px; border-radius: 13px; transition: border-color 0.15s;
+  }
+  .list-row:hover { border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); }
+  .list-row strong { font-size: 13px; display: block; color: var(--ink); }
+  .list-row small { font-size: 11px; color: var(--muted); display: block; margin-top: 3px; line-height: 1.45; }
+  .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+
+  .pill {
+    font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    background: var(--mint); color: var(--mint-ink); white-space: nowrap;
+  }
+  .pill.warn { background: var(--amber); color: var(--amber-ink); }
+  .pill.red { background: var(--rose); color: var(--rose-ink); }
+  .pill.blue { background: var(--blue); color: var(--blue-ink); }
+
+  .empty {
+    padding: 26px 16px; text-align: center;
+    border: 1.5px dashed var(--line); border-radius: 14px;
+    color: var(--muted); font-size: 12px; line-height: 1.6;
+  }
+  .empty .big { font-size: 26px; margin-bottom: 6px; }
+
+  /* Forms & Inputs */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .field { display: grid; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .field input, .field select, .field textarea, .search-input {
+    width: 100%; border: 1px solid var(--line); border-radius: 11px;
+    padding: 10px 12px; background: var(--surface-2); color: var(--ink);
+    outline: none; transition: all 0.18s ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus, .search-input:focus {
+    border-color: var(--teal); background: var(--surface); box-shadow: 0 0 0 3px var(--teal-glow);
+  }
+  .field textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+  .field input[type=file] { padding: 8px; font-size: 12px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .searchbar { display: flex; gap: 8px; }
+  .searchbar .search-input { flex: 1; }
+
+  .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
+    padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); background: var(--mint); }
+
+  /* Scan & OCR */
+  .upload-zone {
+    border: 2px dashed color-mix(in srgb, var(--teal) 40%, var(--line));
+    background: var(--surface-2); border-radius: 16px;
+    padding: 24px 18px; text-align: center; transition: 0.2s;
+  }
+  .upload-zone.dragover { border-color: var(--teal); background: var(--mint); }
+  .upload-zone .up-icon {
+    width: 54px; height: 54px; border-radius: 16px;
+    background: var(--mint); color: var(--mint-ink);
+    font-size: 24px; display: grid; place-items: center; margin: 0 auto 12px;
+  }
+  .upload-zone h3 { font: 800 15px 'Manrope', sans-serif; margin: 0 0 6px; }
+  .upload-zone p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0 auto 14px; max-width: 380px; }
+  .preview { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; margin: 14px auto 0; display: none; border: 1px solid var(--line); }
+  .camera-box { display: none; margin: 14px auto 0; max-width: 420px; }
+  .camera-box video { width: 100%; border-radius: 12px; background: #000; }
+  .progress { height: 7px; background: var(--line); border-radius: 8px; overflow: hidden; margin-top: 13px; display: none; }
+  .progress span { height: 100%; width: 0; background: linear-gradient(90deg, #0f766e, #2dd4bf); display: block; transition: width 0.2s; }
+  .ocr-text { min-height: 150px !important; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px !important; }
+
+  /* Search Results */
+  .search-result { margin-top: 16px; }
+  .result-section { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .result-section:last-child { border-bottom: 0; }
+  .result-section h4 { font-size: 11px; color: var(--teal); text-transform: uppercase; letter-spacing: 0.9px; margin: 0 0 6px; font-weight: 800; }
+  .result-section p { font-size: 13px; line-height: 1.65; color: var(--ink-soft); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .result-section .missing { color: var(--muted); font-style: italic; }
+
+  /* Patient Card */
+  .patient-card {
+    background: linear-gradient(135deg, #0c2e35 0%, #0f6b63 100%);
+    color: #fff; border-radius: 20px; padding: 22px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 16px 34px rgba(11, 81, 75, 0.25);
+  }
+  .patient-card::after {
+    content: '✚'; position: absolute; right: 16px; top: -30px;
+    font-size: 170px; font-weight: 200; color: rgba(255, 255, 255, 0.06); pointer-events: none;
+  }
+  .pc-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+  .pc-label { font-size: 10px; letter-spacing: 1.5px; color: #a8ded2; text-transform: uppercase; font-weight: 700; }
+  .pc-logo { font-size: 20px; }
+  .patient-name { font: 800 23px 'Manrope', sans-serif; margin: 22px 0 4px; position: relative; z-index: 1; }
+  .patient-sub { font-size: 12px; color: #c4e6df; position: relative; z-index: 1; }
+  .pc-details {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 22px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative; z-index: 1;
+  }
+  .pc-details small { display: block; color: #a8ded2; font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .pc-details b { display: block; margin-top: 4px; font-size: 13px; }
+  .pc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 10px; color: #a8ded2; position: relative; z-index: 1; }
+
+  /* Safety Results */
+  .safety-result { padding: 14px 15px; border-radius: 13px; margin-top: 12px; font-size: 12px; line-height: 1.6; }
+  .safety-result.good { background: var(--mint); border: 1px solid color-mix(in srgb, var(--mint-ink) 25%, transparent); color: var(--mint-ink); }
+  .safety-result.warn { background: var(--amber); border: 1px solid color-mix(in srgb, var(--amber-ink) 25%, transparent); color: var(--amber-ink); }
+  .safety-result.danger { background: var(--rose); border: 1px solid color-mix(in srgb, var(--rose-ink) 30%, transparent); color: var(--rose-ink); }
+  .safety-result strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* Chat bubbles */
+  .chat-box { min-height: 210px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+  .bubble { max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; }
+  .bubble.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bubble.user { align-self: flex-end; background: var(--teal); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble .who { display: block; font-size: 10px; font-weight: 800; opacity: 0.78; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .pulse { animation: pulseAnim 1.3s infinite; }
+  @keyframes pulseAnim { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } }
+
+  /* Toast & Modal */
+  .toast-host { position: fixed; right: 20px; bottom: 20px; z-index: 999; display: grid; gap: 9px; max-width: 360px; width: calc(100vw - 40px); }
+  .toast {
+    background: var(--sidebar-bg); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 13px 15px; border-radius: 14px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 12px; animation: toastIn 0.25s ease;
+  }
+  .toast.success { border-left: 4px solid #2dd4bf; }
+  .toast.warn { border-left: 4px solid #f59e0b; }
+  .toast.danger { border-left: 4px solid #f43f5e; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(6, 20, 24, 0.65);
+    backdrop-filter: blur(5px); z-index: 900; display: none;
+    place-items: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    max-width: 820px; width: 100%; max-height: 88vh; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: var(--shadow-lg);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .modal-head h3 { margin: 0; font: 800 16px 'Manrope', sans-serif; }
+  .modal-body { padding: 20px; overflow: auto; flex: 1; }
+
+  .footer { margin-top: 34px; text-align: center; color: var(--muted); font-size: 11px; line-height: 1.7; padding-top: 18px; border-top: 1px solid var(--line); }
+
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .app { grid-template-columns: 225px minmax(0, 1fr); }
+    .content { padding: 24px 22px 48px; }
+    .topbar { padding: 0 22px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .app { display: block; }
+    .sidebar {
+      position: fixed; left: -290px; top: 0; bottom: 0; width: 265px;
+      transition: left 0.25s ease; box-shadow: var(--shadow-lg);
+    }
+    .sidebar.open { left: 0; }
+    .sidebar-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 25; display: none;
+    }
+    .sidebar-overlay.open { display: block; }
+    .mobile-menu-btn { display: grid; }
+    .topbar { height: 62px; padding: 0 16px; }
+    .today { display: none; }
+    .content { padding: 20px 15px 40px; }
+    .dashboard-grid, .two-col, .scan-layout { grid-template-columns: 1fr; }
+    .page-head h1 { font-size: 22px; }
+  }
+  @media (max-width: 500px) {
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .card { padding: 15px; }
+    .stat { gap: 10px; }
+    .stat-icon { width: 38px; height: 38px; font-size: 17px; }
+    .stat strong { font-size: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .adherence-wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brandmark">✚</div>
+      <div><strong>MedLens</strong><small>Patient care companion</small></div>
+    </div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="dashboard"><span class="ico">⌂</span>Dashboard</button>
+        <button data-view="scan"><span class="ico">▧</span>Medicine Scan</button>
+        <button data-view="search"><span class="ico">⌕</span>Medicine Search</button>
+        <button data-view="reminders"><span class="ico">◷</span>Dose Reminders <span class="badge" id="navRemBadge">0</span></button>
+        <button data-view="prescriptions"><span class="ico">▤</span>Prescriptions <span class="badge" id="navRxBadge">0</span></button>
+        <button data-view="safety"><span class="ico">♡</span>Patient Safety</button>
+        <button data-view="patient"><span class="ico">▣</span>Patient Card</button>
+        <button data-view="pharmacy"><span class="ico">📍</span>Nearby Pharmacy</button>
+        <button data-view="assistant"><span class="ico">✦</span>Voice & AI Assistant</button>
+      </nav>
+    </div>
+    <div class="side-bottom">
+      <div class="privacy-mini">
+        <strong>🔒 Local-first storage</strong>
+        <p>Your medicines, reminders and files stay in this browser only. Not encrypted clinical storage — avoid shared public PCs.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu">☰</button>
+        <div class="crumb">MedLens <span style="opacity:.45"> / </span> <b id="crumbName">Dashboard</b></div>
+      </div>
+      <div class="top-right">
+        <select id="siteLanguage" class="lang-select" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="pa">ਪੰਜਾਬੀ</option>
+          <option value="bn">বাংলা</option>
+          <option value="ta">தமிழ்</option>
+          <option value="te">తెలుగు</option>
+          <option value="mr">मराठी</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button class="icon-btn" id="themeToggle" type="button" title="Toggle light/dark theme" aria-label="Toggle dark mode">🌙</button>
+        <span class="today" id="todayText"></span>
+        <button class="avatar" id="avatarText" type="button" data-go="patient" title="Open Patient Card">P</button>
+      </div>
+    </header>
+
+    <div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px"></div>
+
+    <div class="content">
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section class="view active" id="view-dashboard">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Your health, organised</div>
+            <h1><span id="greetingTime">Good day</span><span id="greetingName"></span> 👋</h1>
+            <p>Track doses, inspect medicine compositions, verify safety overlaps, and keep prescriptions organised in one place.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" id="btnLoadDemo" type="button">✨ Load Demo Data</button>
+            <button class="btn secondary" id="btnExportData" type="button">⬇ Backup</button>
+            <label class="btn ghost" style="cursor:pointer">⬆ Restore<input type="file" id="importDataInput" accept="application/json" hidden /></label>
+            <button class="btn primary" data-go="scan" type="button">＋ Scan Medicine</button>
+          </div>
+        </div>
+
+        <!-- Live Safety Alert Banner (auto-appears if allergy/duplicate/interaction found) -->
+        <div id="dashSafetyBanner" style="margin-bottom:18px;display:none"></div>
+
+        <!-- Interactive KPI Stat Cards -->
+        <div class="grid stats">
+          <button class="card stat" type="button" data-go="safety">
+            <div class="stat-icon mint">💊</div>
+            <div><small>My medicines</small><strong id="statMeds">0</strong><span class="stat-sub">View & check safety →</span></div>
+          </button>
+          <button class="card stat" type="button" data-go="reminders">
+            <div class="stat-icon blue">◷</div>
+            <div><small>Active reminders</small><strong id="statReminders">0</strong><span class="stat-sub" id="statRemindersSub">0 taken today</span></div>
+          </button>
+          <button class="card stat" type="button" data-go="prescriptions">
+            <div class="stat-icon amber">▤</div>
+            <div><small>Prescriptions</small><strong id="statRx">0</strong><span class="stat-sub">Open vault →</span></div>
+          </button>
+          <button class="card stat" type="button" data-go="safety">
+            <div class="stat-icon rose">♡</div>
+            <div><small>Allergies listed</small><strong id="statAllergies">0</strong><span class="stat-sub">Manage allergies →</span></div>
+          </button>
+        </div>
+
+        <div class="grid dashboard-grid">
+          <div class="grid">
+            <!-- Today's Adherence & 7-Day Trend -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Today's dose adherence</h2>
+                <span class="pill" id="nextDosePill">No doses scheduled</span>
+              </div>
+              <div class="adherence-wrap">
+                <div class="ring-box">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+                    <circle class="ring-fg" id="adherenceRing" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                  </svg>
+                  <div class="ring-center">
+                    <strong id="adherencePct">0%</strong>
+                    <span id="adherenceSub">0 / 0 today</span>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:13px" id="nextDoseText">Schedule your prescribed medicines to track daily completion.</div>
+                  <div class="tiny" style="margin-top:4px">Last 7 days adherence activity</div>
+                  <div class="weekly-bars" id="weeklyChart"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions (All 8 tools) -->
+            <div class="card">
+              <div class="card-head"><h2>Quick actions</h2><span class="tiny">Jump anywhere</span></div>
+              <div class="quick-grid">
+                <button class="quick" type="button" data-go="scan"><span class="qicon">📷</span><b>Scan medicine</b><small>Photo or live camera OCR</small></button>
+                <button class="quick" type="button" data-go="search"><span class="qicon">🔎</span><b>Search medicine</b><small>Uses, salt & side effects</small></button>
+                <button class="quick" type="button" data-go="reminders"><span class="qicon">⏰</span><b>Dose reminder</b><small>Daily schedule & chime</small></button>
+                <button class="quick" type="button" data-go="prescriptions"><span class="qicon">📄</span><b>Prescriptions</b><small>Store photos & PDFs</small></button>
+                <button class="quick" type="button" data-go="safety"><span class="qicon">🛡️</span><b>Safety check</b><small>Salts, allergies & pairs</small></button>
+                <button class="quick" type="button" data-go="patient"><span class="qicon">🪪</span><b>Patient card</b><small>Blood group & ICE card</small></button>
+                <button class="quick" type="button" data-go="pharmacy"><span class="qicon">📍</span><b>Nearby pharmacy</b><small>Sorted by distance</small></button>
+                <button class="quick" type="button" data-go="assistant"><span class="qicon">✦</span><b>AI Assistant</b><small>Voice & multilingual Q&A</small></button>
+              </div>
+            </div>
+
+            <!-- Interactive My Medicine List -->
+            <div class="card">
+              <div class="card-head">
+                <h2>My medicine list</h2>
+                <button class="btn ghost small" type="button" data-go="safety">Run safety check →</button>
+              </div>
+              <div class="searchbar" style="margin-bottom:12px">
+                <input class="search-input" id="dashQuickMed" list="medicineSuggestions" placeholder="Quick-add a medicine (e.g. Dolo 650, Metformin, Pan-D)…" />
+                <button class="btn primary small" id="dashQuickAddBtn" type="button">＋ Add</button>
+              </div>
+              <input class="search-input" id="dashMedFilter" placeholder="Filter your saved medicines…" style="display:none;margin-bottom:10px;padding:8px 11px;font-size:12px" />
+              <div class="list" id="dashboardMeds"></div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <!-- Today's Reminders -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Today's schedule</h2>
+                <button class="btn ghost small" type="button" data-go="reminders">Manage →</button>
+              </div>
+              <div class="list" id="dashboardReminders"></div>
+            </div>
+
+            <!-- Mini Patient Card -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Patient summary</h2>
+                <button class="btn ghost small" type="button" data-go="patient">Edit →</button>
+              </div>
+              <div id="miniPatient" class="muted" style="font-size:12.5px;line-height:1.75"></div>
+            </div>
+
+            <!-- Safety Notice -->
+            <div class="notice">
+              <div class="nicon">ⓘ</div>
+              <div>
+                <strong>Medicine safety comes first</strong>
+                MedLens is an educational organiser, not a diagnosis or prescribing tool. Always verify active salt, dose and timing with your doctor or pharmacist.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. MEDICINE SCAN ==================== -->
+      <section class="view" id="view-scan">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Camera & image recognition</div>
+            <h1>Medicine Scan</h1>
+            <p>Upload or capture a clear photo of a medicine strip, bottle or box. Optional contrast enhancement helps read shiny foil strips.</p>
+          </div>
+        </div>
+        <div class="grid scan-layout">
+          <div class="card">
+            <div class="card-head"><h2>Capture or upload image</h2><span class="pill">OCR assisted</span></div>
+            <div class="upload-zone" id="uploadZone">
+              <div class="up-icon">▧</div>
+              <h3>Drop an image, choose a file, or use camera</h3>
+              <p>Keep the medicine brand name and mg strength sharp and well-lit.</p>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+                <label class="btn secondary" style="cursor:pointer">📁 Choose photo<input id="medicineImage" type="file" accept="image/*" capture="environment" hidden /></label>
+                <button class="btn ghost" id="openCameraBtn" type="button">📷 Live camera</button>
+              </div>
+              <div class="camera-box" id="cameraBox">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <div class="form-actions" style="justify-content:center">
+                  <button class="btn primary small" id="capturePhotoBtn" type="button">📸 Capture frame</button>
+                  <button class="btn danger small" id="closeCameraBtn" type="button">Close camera</button>
+                </div>
+              </div>
+              <div class="form-grid" style="max-width:420px;margin:12px auto 0;text-align:left">
+                <div class="field">
+                  <label for="ocrLanguage">Package language</label>
+                  <select id="ocrLanguage">
+                    <option value="eng">English</option>
+                    <option value="eng+hin">English + Hindi</option>
+                    <option value="eng+pan">English + Punjabi</option>
+                    <option value="hin">Hindi</option>
+                    <option value="pan">Punjabi</option>
+                  </select>
+                </div>
+                <div class="field" style="align-content:end">
+                  <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+                    <input type="checkbox" id="enhanceOcr" checked />
+                    <span>Enhance foil contrast</span>
+                  </label>
+                </div>
+              </div>
+              <img id="medicinePreview" class="preview" alt="Medicine image preview" />
+              <div class="progress" id="ocrProgress"><span id="ocrBar"></span></div>
+              <div class="tiny" id="ocrStatus" style="margin-top:8px"></div>
+              <div style="margin-top:14px">
+                <button class="btn primary" id="runOcr" type="button" disabled>Extract medicine text</button>
+              </div>
+            </div>
+
+            <div id="ocrDetectedChips" class="chip-row" style="margin-top:14px"></div>
+
+            <div class="field" style="margin-top:16px">
+              <label for="ocrText">Extracted text (verify & edit before searching)</label>
+              <textarea id="ocrText" class="ocr-text" placeholder="Extracted package text appears here. You can also type or edit the medicine name manually."></textarea>
+              <div class="hint">OCR can misread letters or strengths (e.g. 500 vs 650). Always compare with the actual strip.</div>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="copyOcr" type="button">📋 Copy text</button>
+              <button class="btn primary" id="searchOcr" type="button">🔎 Search this medicine</button>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <div class="card-head"><h2>How it works</h2></div>
+              <div class="list">
+                <div class="list-row"><div><strong>1. Capture a sharp photo</strong><small>Tilt slightly to avoid glare on silver blister foil.</small></div><span class="pill">Photo</span></div>
+                <div class="list-row"><div><strong>2. Contrast preprocessing</strong><small>Converts to high-contrast grayscale automatically for cleaner text reading.</small></div><span class="pill blue">Enhance</span></div>
+                <div class="list-row"><div><strong>3. Review & lookup</strong><small>Tap detected medicine chips or edit text to open uses, salt & warnings.</small></div><span class="pill">Verify</span></div>
+              </div>
+            </div>
+            <div class="notice">
+              <div class="nicon">⚠</div>
+              <div><strong>Important</strong>A photo cannot confirm whether a medicine is genuine or prescribed correctly for you. Never take an unidentified tablet based only on a scan.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. MEDICINE SEARCH ==================== -->
+      <section class="view" id="view-search">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Hybrid Indian + global drug library</div>
+            <h1>Instant Medicine Search</h1>
+            <p>Search Indian brand names or generic salts for instant educational monographs plus live RxNorm & openFDA official label lookup.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Find a medicine</h2><span class="pill">Built-in + Live FDA/RxNorm</span></div>
+          <form class="searchbar" id="medicineSearchForm">
+            <input class="search-input" id="medicineQuery" type="search" list="medicineSuggestions" placeholder="Try Dolo 650, Paracetamol, Pan-D, Augmentin, Metformin, Azithromycin…" required />
+            <datalist id="medicineSuggestions"></datalist>
+            <button class="btn primary" id="searchBtn" type="submit">Search ↗</button>
+          </form>
+          <div class="chip-row" id="popularChips">
+            <span class="tiny" style="align-self:center;margin-right:2px">Popular:</span>
+            <button class="chip" type="button" data-quick-search="Dolo 650">Dolo 650</button>
+            <button class="chip" type="button" data-quick-search="Pan-D">Pan-D</button>
+            <button class="chip" type="button" data-quick-search="Augmentin">Augmentin</button>
+            <button class="chip" type="button" data-quick-search="Combiflam">Combiflam</button>
+            <button class="chip" type="button" data-quick-search="Metformin">Metformin</button>
+            <button class="chip" type="button" data-quick-search="Cetirizine">Cetirizine</button>
+            <button class="chip" type="button" data-quick-search="Azithromycin">Azithromycin</button>
+            <button class="chip" type="button" data-quick-search="Amlodipine">Amlodipine</button>
+          </div>
+          <p class="hint" style="margin-top:10px">Combines instant built-in generic & Indian brand profiles with live US RxNorm/openFDA labels. For official Indian brand registration, also consult the <a href="https://drugregistry.abdm.gov.in" target="_blank" rel="noopener">ABDM Drug Registry</a>.</p>
+          <div id="medicineSearchResult" class="search-result">
+            <div class="empty"><div class="big">⌕</div>Search for any medicine or tap a popular pill above to inspect uses, mechanism, food timing and warnings.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. DOSE REMINDERS ==================== -->
+      <section class="view" id="view-reminders">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Stay on schedule</div>
+            <h1>Dose Reminders</h1>
+            <p>Build your prescribed schedule with meal-timing tags, daily completion tracking, browser notifications and gentle sound chimes.</p>
+          </div>
+          <button class="btn ghost" id="soundToggle" type="button">🔔 Chime: ON</button>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>Add a dose reminder</h2><span class="pill">On this device</span></div>
+            <form id="reminderForm">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="remMed">Medicine name</label>
+                  <input id="remMed" list="medicineSuggestions" required placeholder="e.g. Metformin 500mg" />
+                </div>
+                <div class="field">
+                  <label for="remDose">Dose as prescribed</label>
+                  <input id="remDose" required placeholder="e.g. 1 tablet" />
+                </div>
+                <div class="field">
+                  <label for="remTime">Reminder time</label>
+                  <input id="remTime" type="time" required />
+                </div>
+                <div class="field full">
+                  <label>Quick time presets</label>
+                  <div class="chip-row" style="margin-top:0">
+                    <button class="chip" type="button" data-time-preset="08:00">🌅 Morning 08:00</button>
+                    <button class="chip" type="button" data-time-preset="13:30">☀️ Afternoon 13:30</button>
+                    <button class="chip" type="button" data-time-preset="19:30">🌆 Evening 19:30</button>
+                    <button class="chip" type="button" data-time-preset="22:00">🌙 Bedtime 22:00</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="remFood">Food timing</label>
+                  <select id="remFood">
+                    <option value="After meal">After meal</option>
+                    <option value="Before meal">Before meal (empty stomach)</option>
+                    <option value="With meal">With meal</option>
+                    <option value="Anytime">Anytime</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="remFrequency">Repeat</label>
+                  <select id="remFrequency">
+                    <option>Daily</option>
+                    <option>Weekdays</option>
+                    <option>Weekly</option>
+                    <option>Once</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="remStart">Start date</label>
+                  <input id="remStart" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="remNote">Note (optional)</label>
+                  <input id="remNote" placeholder="e.g. Drink full glass of water" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary" type="submit">＋ Save reminder</button>
+              </div>
+              <p class="hint" style="margin-top:10px">Enter only the dose and timing prescribed by your healthcare professional. Keep this tab open for browser alerts.</p>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Reminder schedule</h2><span class="tiny" id="reminderCount">0 reminders</span></div>
+            <div class="list" id="reminderList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. PRESCRIPTIONS ==================== -->
+      <section class="view" id="view-prescriptions">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Your documents</div>
+            <h1>Prescriptions Vault</h1>
+            <p>Store prescription images and PDF files locally in IndexedDB and view them inline anytime without popup blockers.</p>
+          </div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>Upload a prescription</h2><span class="pill">Local IndexedDB</span></div>
+            <form id="rxForm">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="rxTitle">Document name</label>
+                  <input id="rxTitle" placeholder="e.g. Dr. Sharma — Fever Visit" required />
+                </div>
+                <div class="field full">
+                  <label for="rxFile">Prescription file (Image or PDF, max 15 MB)</label>
+                  <input id="rxFile" type="file" accept="image/*,application/pdf" required />
+                </div>
+                <div class="field full">
+                  <label for="rxNote">Notes (optional)</label>
+                  <textarea id="rxNote" placeholder="Doctor name, hospital, follow-up date"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary" type="submit">＋ Save prescription</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Saved prescriptions</h2><span class="tiny" id="rxCount">0 files</span></div>
+            <div class="list" id="rxList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. PATIENT SAFETY ==================== -->
+      <section class="view" id="view-safety">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Multi-layer medication review</div>
+            <h1>Patient Safety Check</h1>
+            <p>Checks your list for exact duplicates, hidden active-ingredient overlaps (e.g. two brands containing Paracetamol), allergy class conflicts, and common interaction pairs.</p>
+          </div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>Run safety review</h2><span class="pill warn">Educational screener</span></div>
+            <div class="field">
+              <label for="allergyInput">Known allergies (separate with commas)</label>
+              <textarea id="allergyInput" placeholder="e.g. penicillin, aspirin, sulfa, ibuprofen"></textarea>
+              <div class="hint">Updates your dashboard allergy counter and Patient Card automatically.</div>
+            </div>
+            <div class="field" style="margin-top:15px">
+              <label>Current medicines in your list</label>
+              <div id="safetyMeds" class="list"></div>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <label for="safetyNewMed">Add a medicine manually</label>
+              <div class="searchbar">
+                <input class="search-input" id="safetyNewMed" list="medicineSuggestions" placeholder="Medicine or brand name (e.g. Dolo 650, Combiflam)" />
+                <button class="btn secondary" type="button" id="addManualMed">＋ Add</button>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="runSafety" type="button">🛡️ Run full safety check</button>
+              <button class="btn ghost" type="button" data-go="search">Search medicine library</button>
+            </div>
+            <div id="safetyOutput"></div>
+          </div>
+
+          <div class="grid">
+            <div class="notice good">
+              <div class="nicon">🛡️</div>
+              <div>
+                <strong>4-layer educational check</strong>
+                1) Exact duplicates · 2) Active-ingredient overlap across Indian/global brands · 3) Drug-class allergy matching (Penicillins, NSAIDs, Sulfa) · 4) High-priority common interaction pairs.
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Clinical limits</h2></div>
+              <div class="list">
+                <div class="list-row"><div><strong>Complete interaction database</strong><small>Cannot replace a pharmacist's full clinical interaction software.</small></div><span class="pill warn">Partial</span></div>
+                <div class="list-row"><div><strong>Personal physiology</strong><small>Does not evaluate pregnancy, kidney/liver labs, weight or age dosing.</small></div><span class="pill red">Not checked</span></div>
+                <div class="list-row"><div><strong>Prescription changes</strong><small>Never stop or change prescribed therapy without consulting your doctor.</small></div><span class="pill red">Doctor only</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. PATIENT CARD ==================== -->
+      <section class="view" id="view-patient">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Personal health summary</div>
+            <h1>Patient Card</h1>
+            <p>Save essential details for clinic visits and emergencies. Prints cleanly with your conditions, allergies, emergency contact and active medicines.</p>
+          </div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>Patient details</h2><span class="pill">Editable</span></div>
+            <form id="profileForm">
+              <div class="form-grid">
+                <div class="field full"><label for="patientName">Full name</label><input id="patientName" placeholder="Patient name" /></div>
+                <div class="field"><label for="patientAge">Age</label><input id="patientAge" type="number" min="0" max="120" placeholder="Age" /></div>
+                <div class="field">
+                  <label for="patientBlood">Blood group</label>
+                  <select id="patientBlood">
+                    <option value="">Not specified</option>
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                  </select>
+                </div>
+                <div class="field full"><label for="patientConditions">Medical conditions (optional)</label><textarea id="patientConditions" placeholder="e.g. Type 2 Diabetes, Mild Asthma"></textarea></div>
+                <div class="field full"><label for="patientEmergency">Emergency contact (optional)</label><input id="patientEmergency" placeholder="Name & phone number" /></div>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary" type="submit">Save patient card</button>
+                <button class="btn danger" type="button" id="clearProfile">Clear details</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Live patient card preview</h2>
+              <button class="btn secondary small" type="button" id="printPatientCard">🖨 Print full card</button>
+            </div>
+            <div class="patient-card">
+              <div class="pc-top"><div class="pc-label">MedLens · Patient ID Summary</div><div class="pc-logo">✚</div></div>
+              <div class="patient-name" id="pcName">Patient name</div>
+              <div class="patient-sub" id="pcSub">Age not added · Details not yet saved</div>
+              <div class="pc-details">
+                <div><small>Blood group</small><b id="pcBlood">—</b></div>
+                <div><small>Allergies</small><b id="pcAllergy">None listed</b></div>
+                <div><small>Medicines</small><b id="pcMeds">0 listed</b></div>
+              </div>
+              <div class="pc-footer"><span>Personal organiser · Verify clinically</span><span>MEDLENS</span></div>
+            </div>
+            <div class="result-section"><h4>Medical conditions</h4><p id="pcConditions" class="missing">No conditions added.</p></div>
+            <div class="result-section"><h4>Emergency contact</h4><p id="pcEmergency" class="missing">No emergency contact added.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. NEARBY PHARMACY ==================== -->
+      <section class="view" id="view-pharmacy">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Find local chemists</div>
+            <h1>Nearby Pharmacy</h1>
+            <p>Locate nearby pharmacies using your GPS location or by typing any city, sector, or PIN code — sorted by closest distance.</p>
+          </div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>Find pharmacies near you</h2><span class="pill">OpenStreetMap + Directions</span></div>
+            <div class="field">
+              <label for="pharmacyArea">Area, city or PIN code</label>
+              <div class="searchbar">
+                <input id="pharmacyArea" class="search-input" placeholder="e.g. Rajpura, Sector 70 Mohali, or 140401" autocomplete="off" />
+                <button class="btn secondary" id="searchPharmacyArea" type="button">Search area</button>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="findPharmacies" type="button">📍 Use my current location</button>
+            </div>
+            <div id="pharmacyResults" class="list" style="margin-top:14px">
+              <div class="empty"><div class="big">📍</div>Tap <b>Use my current location</b> or type your city / PIN code to find chemists within 7 km.</div>
+            </div>
+            <p class="hint" style="margin-top:10px">Listings use OpenStreetMap community data and do not display live medicine stock. Call ahead to confirm availability.</p>
+          </div>
+          <div class="grid">
+            <div class="card">
+              <div class="card-head"><h2>Tips for pharmacy visits</h2></div>
+              <div class="list">
+                <div class="list-row"><div><strong>1. Carry your prescription</strong><small>Open it quickly from the Prescriptions Vault on your phone.</small></div><span class="pill">Rx</span></div>
+                <div class="list-row"><div><strong>2. Check active salt & strength</strong><small>Confirm the mg strength and release type (SR/XR/ER) match your doctor's note.</small></div><span class="pill blue">Verify</span></div>
+                <div class="list-row"><div><strong>3. Check expiry & storage</strong><small>Inspect batch/expiry date and ask if refrigeration is needed.</small></div><span class="pill">Safe</span></div>
+              </div>
+            </div>
+            <div class="notice"><div class="nicon">ⓘ</div><div><strong>Map disclaimer</strong>Map data © OpenStreetMap contributors. Opening hours and stock should be confirmed directly with the store.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. VOICE & AI ASSISTANT ==================== -->
+      <section class="view" id="view-assistant">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Multilingual patient support</div>
+            <h1>Voice & AI Assistant</h1>
+            <p>Ask questions about your saved medicines, today's schedule, active salts, side effects, or general pharmacist questions in English, Hindi or Punjabi.</p>
+          </div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h2>MedLens Assistant</h2><span class="pill">Context-aware</span></div>
+            <div id="chatLog" class="chat-box">
+              <div class="bubble bot"><span class="who">MedLens</span>नमस्ते! Hello! Ask me about any medicine (e.g. "What is Dolo 650?", "My reminders today", "Check my safety"), or tap a quick prompt below. I provide educational guidance only — I cannot diagnose or prescribe.</div>
+            </div>
+            <div class="chip-row" id="chatQuickChips">
+              <button class="chip" type="button" data-chat-q="What are my reminders today?">⏰ Today's doses</button>
+              <button class="chip" type="button" data-chat-q="Check my medicine safety">🛡️ Check my safety</button>
+              <button class="chip" type="button" data-chat-q="What is Pan-D used for?">💊 Uses of Pan-D</button>
+              <button class="chip" type="button" data-chat-q="What if I miss a dose?">❓ Missed a dose</button>
+            </div>
+            <form id="chatForm" class="searchbar" style="margin-top:12px">
+              <input id="chatInput" class="search-input" placeholder="Type your question in English, हिन्दी or ਪੰਜਾਬੀ…" required />
+              <button class="btn primary" type="submit">Send</button>
+            </form>
+            <div class="form-actions">
+              <button class="btn secondary small" id="speakChat" type="button">🔊 Read last answer</button>
+              <button class="btn ghost small" id="clearChat" type="button">Clear chat</button>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <div class="card-head"><h2>Voice input</h2><span class="pill">Speech API</span></div>
+              <div class="field">
+                <label for="voiceLanguage">Speech language</label>
+                <select id="voiceLanguage">
+                  <option value="en-IN">English (India)</option>
+                  <option value="hi-IN">हिन्दी (Hindi)</option>
+                  <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+                  <option value="bn-IN">বাংলা (Bengali)</option>
+                  <option value="ta-IN">தமிழ் (Tamil)</option>
+                  <option value="te-IN">తెలుగు (Telugu)</option>
+                  <option value="mr-IN">मराठी (Marathi)</option>
+                  <option value="ur-IN">اردو (Urdu)</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button class="btn primary" id="startVoice" type="button">🎙 Start speaking</button>
+                <button class="btn secondary" id="stopVoice" type="button">Stop</button>
+              </div>
+              <div id="voiceStatus" class="hint" style="margin-top:8px" aria-live="polite">Microphone is idle.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>Active-ingredient & generic explorer</h2></div>
+              <p class="muted" style="font-size:12px;margin:0 0 10px">Identify the exact generic salt(s) inside a brand so you can verify equivalents with your pharmacist.</p>
+              <form id="alternativeForm" class="searchbar">
+                <input id="alternativeQuery" class="search-input" list="medicineSuggestions" placeholder="e.g. Dolo 650, Augmentin, Pan-D" required />
+                <button class="btn secondary" type="submit">Explore</button>
+              </form>
+              <div id="alternativeResult" class="hint" style="margin-top:12px">Always confirm exact salt, strength (mg), dosage form and release type (SR/XR) with your pharmacist before switching brands.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        MedLens is an educational patient organiser, not a medical device or substitute for professional healthcare advice.<br/>
+        Public label data via <a href="https://open.fda.gov/apis/drug/label/" target="_blank" rel="noopener">openFDA</a> &amp; <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/index.html" target="_blank" rel="noopener">U.S. NLM RxNorm</a>. Always verify medicine identity, salt, and dosage with a doctor or pharmacist.
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast & Modal Hosts -->
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalHost" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Preview</h3>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== HELPERS & SAFE STORAGE ==================== */
+  const $ = (id) => document.getElementById(id);
+  const STORAGE = {
+    profile: 'medlens_profile_v1',
+    meds: 'medlens_meds_v1',
+    reminders: 'medlens_reminders_v1',
+    allergies: 'medlens_allergies_v1',
+    done: 'medlens_reminder_done_v1',
+    notified: 'medlens_reminder_notified_v1',
+    theme: 'medlens_theme_v1',
+    sound: 'medlens_sound_v1'
+  };
+
+  const memoryFallback = {};
+  const read = (key, fallback) => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return memoryFallback[key] !== undefined ? memoryFallback[key] : fallback;
+    }
+  };
+  const write = (key, value) => {
+    memoryFallback[key] = value;
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch { toast('Browser storage is full or restricted. Changes are kept for this session.', 'warn'); }
+  };
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const normalize = (s) => String(s || '').toLocaleLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `ml_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const initials = (name) => name ? name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : 'P';
+
+  const isoDateOffset = (daysOffset = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysOffset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const todayISO = () => isoDateOffset(0);
+  const displayDate = (value) => {
+    if (!value) return '';
+    const d = new Date(value + 'T00:00:00');
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  /* ==================== TOAST & MODAL SYSTEM ==================== */
+  function toast(message, type = 'success', actionLabel = '', actionFn = null) {
+    const host = $('toastHost');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const span = document.createElement('span');
+    span.textContent = message;
+    el.appendChild(span);
+    if (actionLabel && typeof actionFn === 'function') {
+      const btn = document.createElement('button');
+      btn.className = 'btn secondary small';
+      btn.textContent = actionLabel;
+      btn.onclick = () => { actionFn(); el.remove(); };
+      el.appendChild(btn);
+    }
+    host.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 4200);
+  }
+
+  function openModal(title, contentNodeOrHtml) {
+    $('modalTitle').textContent = title;
+    const body = $('modalBody');
+    body.innerHTML = '';
+    if (typeof contentNodeOrHtml === 'string') body.innerHTML = contentNodeOrHtml;
+    else body.appendChild(contentNodeOrHtml);
+    $('modalHost').classList.add('open');
+  }
+  function closeModal() { $('modalHost').classList.remove('open'); $('modalBody').innerHTML = ''; }
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalHost').addEventListener('click', (e) => { if (e.target === $('modalHost')) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  /* ==================== BUILT-IN CLINICAL REFERENCE & INDIAN BRAND ENGINE ==================== */
+  const LOCAL_MEDS = [
+    {
+      generic: 'Paracetamol (Acetaminophen)',
+      fdaQuery: 'Acetaminophen',
+      brands: ['Dolo 650', 'Crocin', 'Calpol', 'Pacimol', 'P-500', 'Tylenol', 'Panadol'],
+      drugClass: 'Analgesic & Antipyretic',
+      ingredients: ['paracetamol'],
+      uses: 'Relieves mild-to-moderate pain (headache, body ache, toothache) and reduces fever.',
+      mechanism: 'Inhibits prostaglandin synthesis primarily in the central nervous system to lower fever and dull pain signals.',
+      foodTiming: 'Can be taken with or without food.',
+      dosageGuidance: 'Follow pack/prescriber limits strictly. Do not exceed maximum daily total across ALL combination medicines (commonly capped at 3–4 g/day in healthy adults; lower in liver disease).',
+      sideEffects: 'Usually well tolerated at recommended doses. Rare rash or allergic reaction. Overdose causes severe liver injury.',
+      warnings: 'Avoid combining with other paracetamol-containing cold/flu or pain tablets (e.g., Combiflam). Avoid heavy alcohol use.',
+      interactions: 'Alcohol (increased liver toxicity), Warfarin (high regular doses may elevate INR).'
+    },
+    {
+      generic: 'Ibuprofen',
+      fdaQuery: 'Ibuprofen',
+      brands: ['Brufen', 'Ibugesic', 'Advil', 'Motrin'],
+      drugClass: 'NSAID (Non-Steroidal Anti-Inflammatory)',
+      ingredients: ['ibuprofen'],
+      uses: 'Reduces inflammation, pain (joint/muscle pain, menstrual cramps, dental pain) and fever.',
+      mechanism: 'Non-selectively inhibits COX-1 and COX-2 enzymes, reducing inflammatory prostaglandins.',
+      foodTiming: 'Take after food or with milk to minimize stomach irritation.',
+      dosageGuidance: 'Use the lowest effective dose for the shortest duration prescribed.',
+      sideEffects: 'Acidity, stomach upset, nausea, dizziness; prolonged/high use increases risk of gastric ulcer or kidney strain.',
+      warnings: 'Avoid in active stomach ulcers, severe kidney disease, late pregnancy, or aspirin/NSAID-induced asthma.',
+      interactions: 'Aspirin, Diclofenac, Warfarin, Telmisartan/ACE inhibitors (reduced BP control & kidney risk).'
+    },
+    {
+      generic: 'Ibuprofen + Paracetamol',
+      fdaQuery: 'Ibuprofen',
+      brands: ['Combiflam', 'Flexon', 'Ibugesic Plus'],
+      drugClass: 'NSAID + Analgesic Combination',
+      ingredients: ['ibuprofen', 'paracetamol'],
+      uses: 'Dual-action relief for moderate pain, inflammation, musculoskeletal ache and fever.',
+      mechanism: 'Combines peripheral anti-inflammatory action (Ibuprofen) with central pain/fever relief (Paracetamol).',
+      foodTiming: 'Take after meals to protect the stomach lining.',
+      dosageGuidance: 'Take strictly as prescribed. Count both ingredients toward daily safety limits.',
+      sideEffects: 'Stomach acidity, heartburn, nausea, drowsiness.',
+      warnings: 'Contains BOTH Paracetamol and Ibuprofen — do not pair with Dolo/Crocin or other NSAIDs unless directed by a doctor.',
+      interactions: 'Other Paracetamol drugs (overdose risk), Aspirin/NSAIDs (GI bleeding), Blood pressure medications.'
+    },
+    {
+      generic: 'Pantoprazole',
+      fdaQuery: 'Pantoprazole',
+      brands: ['Pan 40', 'Pantop', 'Pantocid', 'Protonix'],
+      drugClass: 'Proton Pump Inhibitor (PPI)',
+      ingredients: ['pantoprazole'],
+      uses: 'Treats acid reflux (GERD), heartburn, peptic ulcers and protects the stomach during NSAID therapy.',
+      mechanism: 'Irreversibly blocks the gastric H+/K+ ATPase proton pump in stomach parietal cells, suppressing acid secretion.',
+      foodTiming: 'Take 30–60 minutes BEFORE breakfast on an empty stomach. Swallow whole; do not crush.',
+      dosageGuidance: 'Usually taken once daily in the morning before food as prescribed.',
+      sideEffects: 'Headache, mild diarrhea, abdominal gas; long-term unsupervised use may lower magnesium or vitamin B12.',
+      warnings: 'Consult a doctor if acid symptoms persist beyond 2 weeks or if accompanied by difficulty swallowing or weight loss.',
+      interactions: 'Ketoconazole, Iron salts (reduced absorption), Methotrexate (high doses).'
+    },
+    {
+      generic: 'Pantoprazole + Domperidone',
+      fdaQuery: 'Pantoprazole',
+      brands: ['Pan-D', 'Pantocid DSR', 'Pantop-D', 'Pan D'],
+      drugClass: 'PPI + Prokinetic Combination',
+      ingredients: ['pantoprazole', 'domperidone'],
+      uses: 'Manages acid reflux (GERD) accompanied by nausea, bloating, or delayed stomach emptying.',
+      mechanism: 'Pantoprazole suppresses stomach acid while Domperidone promotes upper GI motility and reduces nausea.',
+      foodTiming: 'Take 30–45 minutes BEFORE breakfast on an empty stomach. Swallow capsule whole.',
+      dosageGuidance: 'Follow prescribed duration; avoid prolonged unsupervised use of Domperidone.',
+      sideEffects: 'Dry mouth, headache, mild drowsiness or stomach cramps.',
+      warnings: 'Use caution in patients with heart rhythm issues (QT prolongation) or electrolyte imbalance.',
+      interactions: 'Azithromycin, Ketoconazole, Erythromycin (additive QT prolongation risk with Domperidone).'
+    },
+    {
+      generic: 'Omeprazole',
+      fdaQuery: 'Omeprazole',
+      brands: ['Omez', 'Ocid', 'Prilosec'],
+      drugClass: 'Proton Pump Inhibitor (PPI)',
+      ingredients: ['omeprazole'],
+      uses: 'Reduces excess stomach acid in GERD, acidity, gastritis and stomach ulcers.',
+      mechanism: 'Inhibits gastric parietal cell proton pumps to reduce acid production.',
+      foodTiming: 'Take 30–60 minutes before a meal, preferably in the morning.',
+      dosageGuidance: 'Swallow enteric-coated capsules whole with water.',
+      sideEffects: 'Headache, nausea, flatulence, diarrhea.',
+      warnings: 'Avoid combining with Clopidogrel without doctor approval (Omeprazole can reduce Clopidogrel effectiveness).',
+      interactions: 'Clopidogrel, Diazepam, Warfarin, Ketoconazole.'
+    },
+    {
+      generic: 'Amoxicillin',
+      fdaQuery: 'Amoxicillin',
+      brands: ['Mox', 'Novamox', 'Almox', 'Amoxil'],
+      drugClass: 'Penicillin Antibiotic',
+      ingredients: ['amoxicillin'],
+      uses: 'Treats bacterial infections of the throat, ear, sinuses, chest, urinary tract and teeth.',
+      mechanism: 'Bactericidal beta-lactam antibiotic that inhibits bacterial cell wall synthesis.',
+      foodTiming: 'Can be taken with or without food; taking with food may reduce stomach upset.',
+      dosageGuidance: 'Prescription only. Complete the full prescribed course even if you feel better early.',
+      sideEffects: 'Diarrhea, nausea, mild skin rash.',
+      warnings: 'DO NOT take if allergic to Penicillin or Beta-lactam antibiotics. Does not treat viral colds or flu.',
+      interactions: 'Allopurinol (increased rash risk), Warfarin, Methotrexate.'
+    },
+    {
+      generic: 'Amoxicillin + Clavulanic Acid',
+      fdaQuery: 'Amoxicillin and Clavulanate',
+      brands: ['Augmentin', 'Moxikind-CV', 'Clavam', 'Amoxyclav'],
+      drugClass: 'Penicillin + Beta-Lactamase Inhibitor Antibiotic',
+      ingredients: ['amoxicillin', 'clavulanic acid'],
+      uses: 'Broad-spectrum bacterial infections including resistant respiratory, sinus, ear, skin and dental infections.',
+      mechanism: 'Amoxicillin kills bacteria while Clavulanic acid blocks beta-lactamase enzymes that cause resistance.',
+      foodTiming: 'Take AT THE START of a meal to enhance absorption and markedly reduce stomach upset/diarrhea.',
+      dosageGuidance: 'Prescription only. Finish the complete course at evenly spaced intervals.',
+      sideEffects: 'Loose stools/diarrhea, nausea, yeast infection, rash.',
+      warnings: 'Contraindicated in Penicillin allergy or prior antibiotic-associated jaundice.',
+      interactions: 'Warfarin, Allopurinol, Methotrexate.'
+    },
+    {
+      generic: 'Azithromycin',
+      fdaQuery: 'Azithromycin',
+      brands: ['Azithral', 'Azee', 'Zithromax', 'Azicip'],
+      drugClass: 'Macrolide Antibiotic',
+      ingredients: ['azithromycin'],
+      uses: 'Treats bacterial throat, respiratory, ear, skin and specific gastrointestinal infections.',
+      mechanism: 'Binds the 50S bacterial ribosomal subunit to block bacterial protein synthesis.',
+      foodTiming: 'Tablets can be taken with or without food; taking with food helps if nausea occurs.',
+      dosageGuidance: 'Prescription only (commonly 3-day or 5-day course). Complete full course as directed.',
+      sideEffects: 'Stomach cramps, diarrhea, nausea, headache.',
+      warnings: 'Use caution in heart rhythm disorders (QT prolongation) or liver disease.',
+      interactions: 'Domperidone/Pan-D (QT prolongation), Antacids containing aluminium/magnesium (space by 2 hours), Warfarin.'
+    },
+    {
+      generic: 'Cetirizine',
+      fdaQuery: 'Cetirizine',
+      brands: ['Cetzine', 'Okacet', 'Alerid', 'Zyrtec'],
+      drugClass: '2nd-Generation Antihistamine',
+      ingredients: ['cetirizine'],
+      uses: 'Relieves sneezing, runny nose, itchy/watery eyes, seasonal allergies and hives (urticaria).',
+      mechanism: 'Selectively blocks peripheral H1 histamine receptors to calm allergy symptoms.',
+      foodTiming: 'Can be taken with or without food, preferably in the evening.',
+      dosageGuidance: 'Typically once daily as directed; dose adjustment may be needed in kidney impairment.',
+      sideEffects: 'Mild drowsiness, dry mouth, fatigue.',
+      warnings: 'Avoid alcohol or driving until you know whether it makes you sleepy.',
+      interactions: 'Alcohol, sedatives/CNS depressants.'
+    },
+    {
+      generic: 'Levocetirizine + Montelukast',
+      fdaQuery: 'Levocetirizine',
+      brands: ['Montair LC', 'Montek LC', 'Telekast-L', 'Levocet'],
+      drugClass: 'Antihistamine + Leukotriene Receptor Antagonist',
+      ingredients: ['levocetirizine', 'montelukast'],
+      uses: 'Manages allergic rhinitis (sneezing, congestion) and allergy-associated airway symptoms.',
+      mechanism: 'Levocetirizine blocks histamine H1 receptors while Montelukast blocks inflammatory leukotrienes in airways.',
+      foodTiming: 'Usually taken once daily in the evening, with or without food.',
+      dosageGuidance: 'Follow prescriber directions. Not a rescue inhaler for sudden asthma attacks.',
+      sideEffects: 'Drowsiness, dry mouth, headache; rarely mood or sleep changes (report to doctor).',
+      warnings: 'Seek immediate medical care for acute wheezing/asthma attack; consult doctor if mood changes occur.',
+      interactions: 'Alcohol, Phenobarbital, Rifampicin.'
+    },
+    {
+      generic: 'Metformin',
+      fdaQuery: 'Metformin',
+      brands: ['Glycomet', 'Glucophage', 'Cetapin', 'Obimet'],
+      drugClass: 'Biguanide Antidiabetic',
+      ingredients: ['metformin'],
+      uses: 'First-line oral medication to lower blood glucose in Type 2 diabetes mellitus.',
+      mechanism: 'Decreases liver glucose production and improves body cells’ sensitivity to insulin.',
+      foodTiming: 'Take WITH or immediately AFTER meals to reduce stomach upset/bloating.',
+      dosageGuidance: 'Follow prescribed timing strictly. Swallow SR/XR tablets whole without crushing.',
+      sideEffects: 'Initial nausea, bloating, metallic taste, loose stools; long-term use can lower Vitamin B12.',
+      warnings: 'Monitor kidney function periodically; avoid excessive alcohol. Inform radiology staff before IV contrast scans.',
+      interactions: 'Alcohol (lactic acidosis risk), Glimepiride/Insulin (monitor for low blood sugar), IV iodinated contrast.'
+    },
+    {
+      generic: 'Glimepiride',
+      fdaQuery: 'Glimepiride',
+      brands: ['Amaryl', 'Glimy', 'GP 1', 'GP 2'],
+      drugClass: 'Sulfonylurea Antidiabetic',
+      ingredients: ['glimepiride'],
+      uses: 'Lowers blood glucose levels in adults with Type 2 diabetes mellitus.',
+      mechanism: 'Stimulates pancreatic beta cells to release insulin by closing ATP-sensitive potassium channels.',
+      foodTiming: 'Take immediately BEFORE or WITH breakfast (first main meal) to prevent low blood sugar.',
+      dosageGuidance: 'Never skip meals after taking Glimepiride. Keep fast-acting sugar handy.',
+      sideEffects: 'Hypoglycemia (sweating, shakiness, dizziness, hunger), mild weight gain.',
+      warnings: 'Use caution in elderly patients, kidney/liver impairment, or irregular eating schedules.',
+      interactions: 'Alcohol, Fluconazole, NSAIDs, Beta-blockers (may mask hypoglycemia symptoms).'
+    },
+    {
+      generic: 'Amlodipine',
+      fdaQuery: 'Amlodipine',
+      brands: ['Amlong', 'Amlokind', 'Stamlo', 'Norvasc'],
+      drugClass: 'Calcium Channel Blocker (Antihypertensive)',
+      ingredients: ['amlodipine'],
+      uses: 'Treats high blood pressure (hypertension) and prevents chest pain (angina).',
+      mechanism: 'Relaxes vascular smooth muscle by blocking L-type calcium channels, widening arteries.',
+      foodTiming: 'Take once daily at the same time each day, with or without food.',
+      dosageGuidance: 'Do not stop abruptly without consulting your doctor.',
+      sideEffects: 'Ankle/foot swelling (edema), flushing, mild dizziness, palpitations.',
+      warnings: 'Stand up slowly if feeling lightheaded; monitor blood pressure regularly.',
+      interactions: 'Simvastatin (dose cap required), CYP3A4 inhibitors (Clarithromycin, Ketoconazole).'
+    },
+    {
+      generic: 'Telmisartan',
+      fdaQuery: 'Telmisartan',
+      brands: ['Telma', 'Telmikind', 'Tazloc', 'Micardis'],
+      drugClass: 'ARB (Angiotensin II Receptor Blocker)',
+      ingredients: ['telmisartan'],
+      uses: 'Controls high blood pressure and protects heart and kidneys in hypertension/diabetes.',
+      mechanism: 'Blocks angiotensin II AT1 receptors, relaxing blood vessels and reducing aldosterone.',
+      foodTiming: 'Take once daily at the same time, with or without food.',
+      dosageGuidance: 'Monitor blood pressure and periodic serum potassium/creatinine as advised.',
+      sideEffects: 'Mild dizziness, back pain, fatigue; rarely elevated blood potassium.',
+      warnings: 'Contraindicated in pregnancy. Avoid unsupervised potassium supplements or salt substitutes.',
+      interactions: 'NSAIDs like Ibuprofen/Diclofenac (reduced BP effect & kidney strain), Potassium supplements, Lithium.'
+    },
+    {
+      generic: 'Atorvastatin',
+      fdaQuery: 'Atorvastatin',
+      brands: ['Atorva', 'Lipitor', 'Tonact', 'Storvas'],
+      drugClass: 'Statin (Lipid-Lowering Agent)',
+      ingredients: ['atorvastatin'],
+      uses: 'Lowers LDL ("bad") cholesterol and triglycerides and reduces cardiovascular risk.',
+      mechanism: 'Inhibits HMG-CoA reductase in the liver, reducing cholesterol synthesis and increasing LDL clearance.',
+      foodTiming: 'Can be taken any time of day, with or without food (often taken at bedtime).',
+      dosageGuidance: 'Continue healthy diet alongside therapy; periodic lipid & liver panel checks recommended.',
+      sideEffects: 'Mild muscle ache, joint stiffness, digestive discomfort.',
+      warnings: 'Report unexplained severe muscle pain, weakness, or dark urine promptly. Avoid in pregnancy.',
+      interactions: 'Large amounts of grapefruit juice, Clarithromycin, Erythromycin, Cyclosporine.'
+    },
+    {
+      generic: 'Aspirin (Acetylsalicylic Acid)',
+      fdaQuery: 'Aspirin',
+      brands: ['Ecosprin', 'Disprin', 'Loprin'],
+      drugClass: 'Antiplatelet / NSAID',
+      ingredients: ['aspirin'],
+      uses: 'Low dose (75–150 mg): prevents blood clots in heart/stroke protection. Higher doses: pain/fever relief.',
+      mechanism: 'Irreversibly inhibits platelet COX-1, blocking thromboxane A2 to prevent clot aggregation.',
+      foodTiming: 'Take AFTER food with water to minimize stomach irritation.',
+      dosageGuidance: 'Do not stop prescribed low-dose cardiac aspirin without cardiologist advice.',
+      sideEffects: 'Acidity, stomach irritation, easier bruising or bleeding.',
+      warnings: 'Never give to children/teenagers with viral fever (risk of Reye’s syndrome). Avoid in active bleeding/ulcers.',
+      interactions: 'Ibuprofen/Diclofenac (GI bleeding & blunts aspirin cardioprotection), Warfarin, Clopidogrel (bleeding risk).'
+    },
+    {
+      generic: 'Diclofenac',
+      fdaQuery: 'Diclofenac',
+      brands: ['Voveran', 'Voltaren', 'Reactin'],
+      drugClass: 'NSAID',
+      ingredients: ['diclofenac'],
+      uses: 'Relieves acute joint pain, arthritis, sprains, back pain and post-injury inflammation.',
+      mechanism: 'Inhibits COX-1/COX-2 prostaglandin production at sites of pain and inflammation.',
+      foodTiming: 'Always take AFTER food. Swallow gastro-resistant tablets whole.',
+      dosageGuidance: 'Use the lowest effective dose for the shortest necessary time.',
+      sideEffects: 'Stomach pain, acidity, nausea, fluid retention.',
+      warnings: 'Use caution in heart disease, high blood pressure, kidney impairment, or history of ulcers.',
+      interactions: 'Aspirin, Ibuprofen, Telmisartan, Warfarin.'
+    },
+    {
+      generic: 'Ciprofloxacin',
+      fdaQuery: 'Ciprofloxacin',
+      brands: ['Ciplox', 'Cifran', 'Cipro'],
+      drugClass: 'Fluoroquinolone Antibiotic',
+      ingredients: ['ciprofloxacin'],
+      uses: 'Treats specific bacterial urinary tract, gastrointestinal and certain respiratory/skin infections.',
+      mechanism: 'Inhibits bacterial DNA gyrase and topoisomerase IV, stopping bacterial DNA replication.',
+      foodTiming: 'Take with plenty of water. Avoid dairy, calcium, iron, or antacids within 2 hours before/after.',
+      dosageGuidance: 'Prescription only. Complete the full course.',
+      sideEffects: 'Nausea, diarrhea, dizziness, sun sensitivity; rarely tendon pain/swelling.',
+      warnings: 'Stop and contact a doctor immediately if sudden tendon/Achilles pain occurs. Stay well hydrated.',
+      interactions: 'Antacids, Calcium, Iron, Zinc supplements (severely block absorption), Theophylline, Warfarin.'
+    },
+    {
+      generic: 'Ondansetron',
+      fdaQuery: 'Ondansetron',
+      brands: ['Emeset', 'Vomikind', 'Zofran'],
+      drugClass: '5-HT3 Antagonist (Antiemetic)',
+      ingredients: ['ondansetron'],
+      uses: 'Prevents and relieves nausea and vomiting.',
+      mechanism: 'Blocks serotonin 5-HT3 receptors in the gut and brain vomiting center.',
+      foodTiming: 'Can be taken with or without food, typically 30 minutes before eating if nauseous.',
+      dosageGuidance: 'Follow prescribed dose and spacing.',
+      sideEffects: 'Headache, constipation, mild fatigue.',
+      warnings: 'Use caution in patients with congenital QT prolongation or low potassium/magnesium.',
+      interactions: 'Domperidone, Azithromycin, Tramadol.'
+    },
+    {
+      generic: 'Oral Rehydration Salts (ORS)',
+      fdaQuery: 'Sodium Chloride',
+      brands: ['Electral', 'WHO ORS', 'Prolyte ORS'],
+      drugClass: 'Electrolyte & Fluid Replacement',
+      ingredients: ['oral rehydration salts'],
+      uses: 'Prevents and treats dehydration caused by diarrhea, vomiting or heat exhaustion.',
+      mechanism: 'Sodium-glucose co-transport restores water and essential electrolytes across the intestinal wall.',
+      foodTiming: 'Sip frequently throughout the day.',
+      dosageGuidance: 'Mix the ENTIRE sachet in the exact clean drinking water volume printed on the pack (typically 1 L for standard 21.8 g WHO sachet). Discard unused solution after 24 hours.',
+      sideEffects: 'Safe when mixed properly; too little water causes overly salty solution.',
+      warnings: 'Seek urgent care if persistent vomiting, blood in stool, sunken eyes, or inability to drink occurs.',
+      interactions: 'None significant in standard oral hydration.'
+    }
+  ];
+
+  // Build searchable suggestions & lookup map
+  const ALL_SUGGESTIONS = Array.from(new Set(
+    LOCAL_MEDS.flatMap(m => [m.generic, ...m.brands])
+  )).sort();
+
+  function findLocalMed(query) {
+    const q = normalize(query);
+    if (!q || q.length < 2) return null;
+    for (const m of LOCAL_MEDS) {
+      if (normalize(m.generic) === q || m.brands.some(b => normalize(b) === q) || m.ingredients.includes(q)) return m;
+    }
+    if (q.length >= 3) {
+      for (const m of LOCAL_MEDS) {
+        if (
+          normalize(m.generic).includes(q) || q.includes(normalize(m.generic)) ||
+          m.brands.some(b => { const nb = normalize(b); return nb.length >= 3 && (nb.includes(q) || q.includes(nb)); }) ||
+          m.ingredients.some(ing => ing.length >= 4 && (ing.includes(q) || q.includes(ing)))
+        ) return m;
+      }
+    }
+    return null;
+  }
+
+  function populateBaseSuggestions() {
+    $('medicineSuggestions').innerHTML = ALL_SUGGESTIONS.map(s => `<option value="${esc(s)}"></option>`).join('');
+  }
+
+  /* ==================== STATE ==================== */
+  let profile = read(STORAGE.profile, { name: '', age: '', blood: '', conditions: '', emergency: '' });
+  let meds = read(STORAGE.meds, []);
+  let reminders = read(STORAGE.reminders, []);
+  let allergies = read(STORAGE.allergies, '');
+  let done = read(STORAGE.done, {});
+  let notified = read(STORAGE.notified, {});
+  let soundEnabled = read(STORAGE.sound, true);
+  let rxDocs = [];
+  let currentScanFile = null;
+  let currentPreviewUrl = null;
+  let cameraStream = null;
+
+  /* ==================== THEME & NAVIGATION ==================== */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    write(STORAGE.theme, theme);
+  }
+  applyTheme(read(STORAGE.theme, 'light'));
+  $('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+  });
+
+  const viewNames = {
+    dashboard: 'Dashboard',
+    scan: 'Medicine Scan',
+    search: 'Instant Medicine Search',
+    reminders: 'Dose Reminders',
+    prescriptions: 'Prescriptions Vault',
+    safety: 'Patient Safety',
+    patient: 'Patient Card',
+    pharmacy: 'Nearby Pharmacy',
+    assistant: 'Voice & AI Assistant'
+  };
+
+  function closeMobileDrawer() {
+    $('sidebar').classList.remove('open');
+    $('sidebarOverlay').classList.remove('open');
+  }
+
+  function showView(name) {
+    if (!viewNames[name]) return;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    $('crumbName').textContent = viewNames[name];
+    closeMobileDrawer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (name === 'safety') renderSafetyMeds();
+    if (name === 'dashboard') refreshAll();
+  }
+
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go)));
+  $('mobileMenuBtn').addEventListener('click', () => {
+    $('sidebar').classList.toggle('open');
+    $('sidebarOverlay').classList.toggle('open');
+  });
+  $('sidebarOverlay').addEventListener('click', closeMobileDrawer);
+
+  function updateGreetingAndDate() {
+    const now = new Date();
+    const h = now.getHours();
+    $('greetingTime').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    $('todayText').textContent = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  updateGreetingAndDate();
+
+  /* ==================== SAFETY ANALYSIS ENGINE ==================== */
+  const ALLERGY_CLASSES = {
+    penicillin: ['amoxicillin', 'ampicillin', 'augmentin', 'clavam', 'mox', 'penicillin'],
+    nsaid: ['ibuprofen', 'diclofenac', 'aspirin', 'naproxen', 'combiflam', 'voveran', 'brufen'],
+    aspirin: ['aspirin', 'ecosprin', 'disprin', 'ibuprofen', 'diclofenac'],
+    sulfa: ['sulfamethoxazole', 'cotrimoxazole', 'bactrim', 'sulfasalazine', 'sulfa']
+  };
+
+  const INTERACTION_PAIRS = [
+    { a: 'aspirin', b: 'ibuprofen', level: 'danger', msg: 'Aspirin + Ibuprofen: Increases risk of stomach bleeding and Ibuprofen may reduce low-dose aspirin’s heart-protective effect.' },
+    { a: 'aspirin', b: 'diclofenac', level: 'danger', msg: 'Aspirin + Diclofenac: Combining two NSAIDs increases stomach ulcer and bleeding risk.' },
+    { a: 'ibuprofen', b: 'diclofenac', level: 'danger', msg: 'Ibuprofen + Diclofenac: Duplicate NSAID class increases GI bleeding and kidney injury risk.' },
+    { a: 'ibuprofen', b: 'telmisartan', level: 'warn', msg: 'Ibuprofen + Telmisartan: NSAIDs can blunt blood-pressure lowering and strain kidneys — monitor BP and hydration.' },
+    { a: 'diclofenac', b: 'telmisartan', level: 'warn', msg: 'Diclofenac + Telmisartan: NSAIDs can reduce ARB blood-pressure control and add kidney strain.' },
+    { a: 'azithromycin', b: 'domperidone', level: 'warn', msg: 'Azithromycin + Domperidone (e.g. Pan-D): Both can prolong heart QT interval — confirm with your prescriber.' },
+    { a: 'ondansetron', b: 'domperidone', level: 'warn', msg: 'Ondansetron + Domperidone: Additive QT-prolongation caution.' },
+    { a: 'metformin', b: 'glimepiride', level: 'warn', msg: 'Metformin + Glimepiride: Common effective combination, but monitor blood sugar regularly for hypoglycemia (low blood sugar).' }
+  ];
+
+  function analyzeSafety() {
+    const exactDupes = [];
+    const seenNames = new Set();
+    const ingredientMap = new Map();
+
+    meds.forEach(m => {
+      const n = normalize(m.name);
+      if (seenNames.has(n)) exactDupes.push(m.name);
+      seenNames.add(n);
+
+      const local = findLocalMed(m.name);
+      const ings = local ? local.ingredients : [n];
+      ings.forEach(ing => {
+        if (!ingredientMap.has(ing)) ingredientMap.set(ing, []);
+        ingredientMap.get(ing).push(m.name);
+      });
+    });
+
+    const saltOverlaps = [];
+    ingredientMap.forEach((names, ing) => {
+      const uniqueNames = [...new Set(names)];
+      if (uniqueNames.length > 1) {
+        saltOverlaps.push(`Active ingredient "${ing}" appears in multiple medicines: ${uniqueNames.join(' & ')} (risk of accidental double-dosing).`);
+      }
+    });
+
+    const allergyTerms = allergies.split(',').map(x => normalize(x)).filter(x => x.length > 1);
+    const allergyFlags = [];
+    meds.forEach(m => {
+      const local = findLocalMed(m.name);
+      const medTokens = [normalize(m.name), ...(local ? local.ingredients : [])];
+      allergyTerms.forEach(a => {
+        const classTokens = ALLERGY_CLASSES[a] || [];
+        const directMatch = medTokens.some(t => t.includes(a) || a.includes(t));
+        const classMatch = classTokens.some(ct => medTokens.some(t => t.includes(ct)));
+        if (directMatch || classMatch) {
+          allergyFlags.push(`"${m.name}" conflicts with listed allergy "${a}"${classMatch && !directMatch ? ' (same drug class)' : ''}.`);
+        }
+      });
+    });
+
+    const presentIngredients = new Set([...ingredientMap.keys()]);
+    const interactions = [];
+    INTERACTION_PAIRS.forEach(pair => {
+      if (presentIngredients.has(pair.a) && presentIngredients.has(pair.b)) {
+        interactions.push(pair);
+      }
+    });
+
+    return {
+      exactDupes,
+      saltOverlaps,
+      allergyFlags: [...new Set(allergyFlags)],
+      interactions,
+      hasIssues: exactDupes.length > 0 || saltOverlaps.length > 0 || allergyFlags.length > 0 || interactions.length > 0
+    };
+  }
+
+  function renderDashboardSafetyBanner() {
+    const banner = $('dashSafetyBanner');
+    if (!meds.length) { banner.style.display = 'none'; return; }
+    const report = analyzeSafety();
+    if (!report.hasIssues) { banner.style.display = 'none'; return; }
+    const count = report.allergyFlags.length + report.saltOverlaps.length + report.interactions.length + report.exactDupes.length;
+    const isDanger = report.allergyFlags.length > 0 || report.saltOverlaps.length > 0 || report.interactions.some(i => i.level === 'danger');
+    banner.style.display = 'block';
+    banner.innerHTML = `
+      <div class="notice ${isDanger ? 'danger' : ''}" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="nicon">${isDanger ? '🚨' : '⚠️'}</div>
+          <div>
+            <strong>${count} medication safety alert${count === 1 ? '' : 's'} detected in your list</strong>
+            <span>${esc(report.allergyFlags[0] || report.saltOverlaps[0] || report.interactions[0]?.msg || 'Duplicate medicine detected.')}</span>
+          </div>
+        </div>
+        <button class="btn ${isDanger ? 'danger' : 'secondary'} small" type="button" id="dashInspectSafety">Inspect details →</button>
+      </div>`;
+    $('dashInspectSafety').addEventListener('click', () => { showView('safety'); runSafetyReview(false); });
+  }
+
+  /* ==================== PATIENT CARD & PROFILE ==================== */
+  function getAllergyList() {
+    return allergies.split(',').map(x => x.trim()).filter(Boolean);
+  }
+
+  function renderProfile() {
+    const allergyList = getAllergyList();
+    $('statAllergies').textContent = allergyList.length;
+
+    $('patientName').value = profile.name || '';
+    $('patientAge').value = profile.age || '';
+    $('patientBlood').value = profile.blood || '';
+    $('patientConditions').value = profile.conditions || '';
+    $('patientEmergency').value = profile.emergency || '';
+
+    $('pcName').textContent = profile.name || 'Patient name';
+    $('pcSub').textContent = (profile.age ? `${profile.age} years old` : 'Age not added') + ' · ' + (profile.name ? 'Profile active' : 'Details not yet saved');
+    $('pcBlood').textContent = profile.blood || '—';
+    $('pcAllergy').textContent = allergyList.length ? `${allergyList.length} listed` : 'None listed';
+    $('pcMeds').textContent = `${meds.length} listed`;
+
+    $('pcConditions').textContent = profile.conditions || 'No conditions added.';
+    $('pcConditions').classList.toggle('missing', !profile.conditions);
+    $('pcEmergency').textContent = profile.emergency || 'No emergency contact added.';
+    $('pcEmergency').classList.toggle('missing', !profile.emergency);
+
+    $('avatarText').textContent = initials(profile.name);
+    $('greetingName').textContent = profile.name ? ', ' + profile.name.trim().split(/\s+/)[0] : '';
+
+    $('miniPatient').innerHTML = profile.name
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+          <strong style="font-size:15px;color:var(--ink)">${esc(profile.name)}</strong>
+          <span class="pill">${esc(profile.blood || 'Blood N/A')}</span>
+         </div>
+         <div>${profile.age ? esc(profile.age) + ' years old' : 'Age not set'}${profile.conditions ? ' · ' + esc(profile.conditions) : ''}</div>
+         <div class="tiny" style="margin-top:6px">Allergies: <b>${esc(allergyList.length ? allergyList.join(', ') : 'None listed')}</b></div>
+         ${profile.emergency ? `<div class="tiny" style="margin-top:3px">ICE: <b>${esc(profile.emergency)}</b></div>` : ''}`
+      : 'Add your name, blood group, allergies and emergency contact to build your quick-access Patient Card.';
+  }
+
+  $('profileForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    profile = {
+      name: $('patientName').value.trim(),
+      age: $('patientAge').value,
+      blood: $('patientBlood').value,
+      conditions: $('patientConditions').value.trim(),
+      emergency: $('patientEmergency').value.trim()
+    };
+    write(STORAGE.profile, profile);
+    renderProfile();
+    toast('Patient card saved on this device.', 'success');
+  });
+
+  $('clearProfile').addEventListener('click', () => {
+    if (!confirm('Clear patient card details from this browser?')) return;
+    profile = { name: '', age: '', blood: '', conditions: '', emergency: '' };
+    write(STORAGE.profile, profile);
+    renderProfile();
+    toast('Patient card cleared.', 'warn');
+  });
+
+  $('printPatientCard').addEventListener('click', () => {
+    const allergyList = getAllergyList();
+    const w = window.open('', '_blank', 'width=760,height=640');
+    if (!w) { toast('Allow pop-ups to print the patient card.', 'warn'); return; }
+    w.document.write(`<!doctype html><html><head><title>MedLens Patient Card</title><style>
+      body{font-family:Arial,sans-serif;padding:28px;color:#122830;max-width:600px;margin:auto}
+      .card{background:#0e3840;color:#fff;border-radius:16px;padding:22px}
+      .name{font-size:24px;font-weight:bold;margin:16px 0 4px}
+      .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25)}
+      small{display:block;font-size:10px;text-transform:uppercase;color:#a8ded2}
+      .sec{margin-top:16px;padding:12px 14px;border:1px solid #d9e6e4;border-radius:10px}
+      .sec h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;color:#0f766e}
+      .sec p{margin:0;font-size:13px;line-height:1.5}
+      .disc{font-size:11px;color:#666;margin-top:16px}
+    </style></head><body>
+      <div class="card">
+        <small>MEDLENS · PATIENT SUMMARY CARD</small>
+        <div class="name">${esc(profile.name || 'Patient name not set')}</div>
+        <div>${profile.age ? esc(profile.age) + ' years old' : 'Age not set'}</div>
+        <div class="grid">
+          <div><small>Blood Group</small><b>${esc(profile.blood || '—')}</b></div>
+          <div><small>Allergies</small><b>${allergyList.length} listed</b></div>
+          <div><small>Medicines</small><b>${meds.length} listed</b></div>
+        </div>
+      </div>
+      <div class="sec"><h4>Known Allergies</h4><p>${esc(allergyList.length ? allergyList.join(', ') : 'None listed')}</p></div>
+      <div class="sec"><h4>Active Medicines</h4><p>${esc(meds.length ? meds.map(m => m.name).join(', ') : 'None listed')}</p></div>
+      <div class="sec"><h4>Medical Conditions</h4><p>${esc(profile.conditions || 'None listed')}</p></div>
+      <div class="sec"><h4>Emergency Contact</h4><p>${esc(profile.emergency || 'Not added')}</p></div>
+      <p class="disc">Generated by MedLens on ${esc(new Date().toLocaleString())}. Personal organiser only — confirm all details with medical staff.</p>
+      <script>window.onload = () => window.print();<\/script>
+    </body></html>`);
+    w.document.close();
+  });
+
+  /* ==================== MEDICINES LIST ==================== */
+  function addMedicine(name, detail = '') {
+    const clean = String(name || '').trim();
+    const key = normalize(clean);
+    if (!key) return false;
+    if (meds.some(m => normalize(m.name) === key)) {
+      toast(`"${clean}" is already in your medicine list.`, 'warn');
+      return false;
+    }
+    const local = findLocalMed(clean);
+    const infoDetail = detail || (local ? `${local.generic} · ${local.drugClass}` : 'Added to your list');
+    meds.unshift({ id: makeId(), name: clean, detail: infoDetail, addedAt: new Date().toISOString() });
+    write(STORAGE.meds, meds);
+    refreshAll();
+    toast(`Added "${clean}" to your medicine list.`, 'success');
+    return true;
+  }
+
+  function removeMedicine(id) {
+    const target = meds.find(m => m.id === id);
+    meds = meds.filter(m => m.id !== id);
+    write(STORAGE.meds, meds);
+    refreshAll();
+    if (target) toast(`Removed "${target.name}".`, 'warn');
+  }
+
+  function renderMeds() {
+    $('statMeds').textContent = meds.length;
+    $('pcMeds').textContent = `${meds.length} listed`;
+
+    const filterInput = $('dashMedFilter');
+    filterInput.style.display = meds.length > 3 ? 'block' : 'none';
+    const filterTerm = normalize(filterInput.value);
+    const filtered = filterTerm ? meds.filter(m => normalize(m.name + ' ' + m.detail).includes(filterTerm)) : meds;
+
+    const box = $('dashboardMeds');
+    box.innerHTML = filtered.length
+      ? filtered.map(m => `
+        <div class="list-row">
+          <div>
+            <strong>${esc(m.name)}</strong>
+            <small>${esc(m.detail || 'Saved medicine')}</small>
+          </div>
+          <div class="row-actions">
+            <button class="btn ghost small" type="button" data-inspect-med="${esc(m.name)}" title="Lookup uses & warnings">Info</button>
+            <button class="btn secondary small" type="button" data-remind-med="${esc(m.name)}" title="Create dose reminder">⏰</button>
+            <button class="btn danger small" type="button" data-remove-med="${esc(m.id)}" title="Remove">×</button>
+          </div>
+        </div>`).join('')
+      : `<div class="empty"><div class="big">💊</div>${meds.length ? 'No saved medicines match your filter.' : 'Your medicine list is empty. Quick-add above or search a medicine to begin.'}</div>`;
+
+    box.querySelectorAll('[data-remove-med]').forEach(b => b.addEventListener('click', () => removeMedicine(b.dataset.removeMed)));
+    box.querySelectorAll('[data-inspect-med]').forEach(b => b.addEventListener('click', () => {
+      $('medicineQuery').value = b.dataset.inspectMed;
+      showView('search');
+      lookupMedicine(b.dataset.inspectMed);
+    }));
+    box.querySelectorAll('[data-remind-med]').forEach(b => b.addEventListener('click', () => {
+      $('remMed').value = b.dataset.remindMed;
+      showView('reminders');
+      $('remDose').focus();
+    }));
+
+    renderSafetyMeds();
+  }
+
+  $('dashQuickAddBtn').addEventListener('click', () => {
+    const val = $('dashQuickMed').value.trim();
+    if (!val) { toast('Type a medicine name first.', 'warn'); return; }
+    if (addMedicine(val)) $('dashQuickMed').value = '';
+  });
+  $('dashQuickMed').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('dashQuickAddBtn').click(); } });
+  $('dashMedFilter').addEventListener('input', renderMeds);
+
+  /* ==================== DOSE REMINDERS & ADHERENCE ==================== */
+  function reminderActiveOnDate(r, isoDate) {
+    if (!r.start || isoDate < r.start) return false;
+    const d = new Date(isoDate + 'T00:00:00');
+    const day = d.getDay();
+    if (r.frequency === 'Once') return isoDate === r.start;
+    if (r.frequency === 'Weekdays') return day >= 1 && day <= 5;
+    if (r.frequency === 'Weekly') return new Date(r.start + 'T00:00:00').getDay() === day;
+    return true;
+  }
+
+  function playReminderChime() {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      });
+    } catch {}
+  }
+
+  function updateSoundButton() {
+    $('soundToggle').textContent = soundEnabled ? '🔔 Chime: ON' : '🔕 Chime: OFF';
+  }
+  updateSoundButton();
+  $('soundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    write(STORAGE.sound, soundEnabled);
+    updateSoundButton();
+    if (soundEnabled) playReminderChime();
+    toast(soundEnabled ? 'Reminder chime enabled.' : 'Reminder chime muted.');
+  });
+
+  function toggleDoseDone(remId) {
+    const key = `${remId}_${todayISO()}`;
+    if (done[key]) {
+      delete done[key];
+      toast('Marked dose as upcoming.', 'warn');
+    } else {
+      done[key] = true;
+      toast('Great job! Dose marked as taken.', 'success');
+    }
+    write(STORAGE.done, done);
+    renderReminders();
+  }
+
+  function renderAdherenceWidget(todayList) {
+    const today = todayISO();
+    const total = todayList.length;
+    const takenCount = todayList.filter(r => !!done[`${r.id}_${today}`]).length;
+    const pct = total ? Math.round((takenCount / total) * 100) : 0;
+
+    const C = 314.16;
+    $('adherenceRing').style.strokeDashoffset = (C - (C * pct) / 100).toFixed(2);
+    $('adherencePct').textContent = `${pct}%`;
+    $('adherenceSub').textContent = `${takenCount} / ${total} today`;
+    $('statRemindersSub').textContent = total ? `${takenCount}/${total} taken today` : 'No doses today';
+
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const pending = todayList.filter(r => !done[`${r.id}_${today}`]);
+    if (!total) {
+      $('nextDosePill').textContent = 'No schedule today';
+      $('nextDosePill').className = 'pill';
+      $('nextDoseText').textContent = 'Add a dose reminder to track your daily medication routine.';
+    } else if (!pending.length) {
+      $('nextDosePill').textContent = 'All caught up ✓';
+      $('nextDosePill').className = 'pill';
+      $('nextDoseText').textContent = `Awesome! You completed all ${total} scheduled dose${total === 1 ? '' : 's'} today.`;
+    } else {
+      const next = pending[0];
+      const [h, m] = next.time.split(':').map(Number);
+      const diff = (h * 60 + m) - nowMin;
+      if (diff < 0) {
+        $('nextDosePill').textContent = 'Dose overdue';
+        $('nextDosePill').className = 'pill red';
+        $('nextDoseText').textContent = `${next.medicine} (${next.dose}) was due at ${next.time}${next.food ? ' · ' + next.food : ''}.`;
+      } else {
+        const hrs = Math.floor(diff / 60), mins = diff % 60;
+        const eta = hrs > 0 ? `in ${hrs}h ${mins}m` : `in ${mins}m`;
+        $('nextDosePill').textContent = `Next: ${next.time}`;
+        $('nextDosePill').className = 'pill blue';
+        $('nextDoseText').textContent = `Up next ${eta}: ${next.medicine} (${next.dose})${next.food ? ' · ' + next.food : ''}.`;
+      }
+    }
+
+    const daysHtml = [];
+    for (let offset = -6; offset <= 0; offset++) {
+      const iso = isoDateOffset(offset);
+      const dayLabel = new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+      const activeForDay = reminders.filter(r => reminderActiveOnDate(r, iso));
+      const doneForDay = activeForDay.filter(r => !!done[`${r.id}_${iso}`]).length;
+      const dayPct = activeForDay.length ? Math.round((doneForDay / activeForDay.length) * 100) : 0;
+      daysHtml.push(`
+        <div class="w-bar-col ${offset === 0 ? 'today' : ''}" title="${iso}: ${doneForDay}/${activeForDay.length} doses (${dayPct}%)">
+          <div class="w-bar-track"><div class="w-bar-fill" style="height:${dayPct}%"></div></div>
+          <span class="w-bar-label">${esc(dayLabel)}</span>
+        </div>`);
+    }
+    $('weeklyChart').innerHTML = daysHtml.join('');
+  }
+
+  function renderReminders() {
+    const today = todayISO();
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+
+    $('statReminders').textContent = reminders.length;
+    $('navRemBadge').textContent = reminders.length;
+    $('reminderCount').textContent = `${reminders.length} reminder${reminders.length === 1 ? '' : 's'}`;
+
+    const sorted = reminders.slice().sort((a, b) => a.time.localeCompare(b.time));
+    const list = $('reminderList');
+    list.innerHTML = sorted.length
+      ? sorted.map(r => {
+        const taken = !!done[`${r.id}_${today}`];
+        const [h, m] = String(r.time || '00:00').split(':').map(Number);
+        const overdue = !taken && reminderActiveOnDate(r, today) && (h * 60 + m) < nowMin;
+        const statusCls = taken ? '' : overdue ? 'red' : 'warn';
+        const statusTxt = taken ? 'Taken today' : overdue ? 'Overdue' : 'Scheduled';
+        return `
+          <div class="list-row">
+            <div>
+              <strong>${esc(r.medicine)} · ${esc(r.dose)}</strong>
+              <small>⏰ ${esc(r.time)} · ${esc(r.food || 'Anytime')} · ${esc(r.frequency)} · starts ${esc(displayDate(r.start))}${r.note ? ' · ' + esc(r.note) : ''}</small>
+            </div>
+            <div class="row-actions">
+              <span class="pill ${statusCls}">${statusTxt}</span>
+              <button class="btn secondary small" type="button" data-toggle-taken="${esc(r.id)}">${taken ? 'Undo' : 'Mark taken'}</button>
+              <button class="btn danger small" type="button" data-remove-rem="${esc(r.id)}">×</button>
+            </div>
+          </div>`;
+      }).join('')
+      : '<div class="empty"><div class="big">◷</div>No reminders saved yet. Create your first schedule on the left.</div>';
+
+    list.querySelectorAll('[data-toggle-taken]').forEach(b => b.addEventListener('click', () => toggleDoseDone(b.dataset.toggleTaken)));
+    list.querySelectorAll('[data-remove-rem]').forEach(b => b.addEventListener('click', () => {
+      reminders = reminders.filter(r => r.id !== b.dataset.removeRem);
+      write(STORAGE.reminders, reminders);
+      refreshAll();
+      toast('Reminder deleted.', 'warn');
+    }));
+
+    const todayList = sorted.filter(r => reminderActiveOnDate(r, today));
+    renderAdherenceWidget(todayList);
+
+    const dashBox = $('dashboardReminders');
+    dashBox.innerHTML = todayList.length
+      ? todayList.slice(0, 6).map(r => {
+        const taken = !!done[`${r.id}_${today}`];
+        const [h, m] = String(r.time || '00:00').split(':').map(Number);
+        const overdue = !taken && (h * 60 + m) < nowMin;
+        return `
+          <div class="list-row">
+            <div>
+              <strong style="${taken ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(r.time)} · ${esc(r.medicine)}</strong>
+              <small>${esc(r.dose)}${r.food ? ' · ' + esc(r.food) : ''}</small>
+            </div>
+            <div class="row-actions">
+              <span class="pill ${taken ? '' : overdue ? 'red' : 'warn'}">${taken ? 'Taken' : overdue ? 'Due' : 'Upcoming'}</span>
+              <button class="btn secondary small" type="button" data-dash-taken="${esc(r.id)}">${taken ? 'Undo' : '✓ Take'}</button>
+            </div>
+          </div>`;
+      }).join('')
+      : '<div class="empty">No dose reminders scheduled for today.</div>';
+
+    dashBox.querySelectorAll('[data-dash-taken]').forEach(b => b.addEventListener('click', () => toggleDoseDone(b.dataset.dashTaken)));
+  }
+
+  $('remStart').value = todayISO();
+  document.querySelectorAll('[data-time-preset]').forEach(btn => {
+    btn.addEventListener('click', () => { $('remTime').value = btn.dataset.timePreset; });
+  });
+
+  $('reminderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const item = {
+      id: makeId(),
+      medicine: $('remMed').value.trim(),
+      dose: $('remDose').value.trim(),
+      time: $('remTime').value,
+      food: $('remFood').value,
+      frequency: $('remFrequency').value,
+      start: $('remStart').value,
+      note: $('remNote').value.trim()
+    };
+    if (!item.medicine || !item.time || !item.start) return;
+    reminders.push(item);
+    write(STORAGE.reminders, reminders);
+    if (!meds.some(m => normalize(m.name) === normalize(item.medicine))) {
+      const local = findLocalMed(item.medicine);
+      meds.unshift({ id: makeId(), name: item.medicine, detail: local ? `${local.generic} · ${local.drugClass}` : 'Added from dose reminder', addedAt: new Date().toISOString() });
+      write(STORAGE.meds, meds);
+    }
+    e.target.reset();
+    $('remStart').value = todayISO();
+    refreshAll();
+    if ('Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch {}
+    }
+    toast(`Reminder set for ${item.medicine} at ${item.time}.`, 'success');
+  });
+
+  function checkDueReminders() {
+    const today = todayISO();
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    reminders.filter(r => {
+      const [h, m] = String(r.time || '').split(':').map(Number);
+      const target = h * 60 + m;
+      const key = `${r.id}_${today}`;
+      return Number.isFinite(target) && nowMin >= target && nowMin - target <= 30 && reminderActiveOnDate(r, today) && !done[key] && !notified[key];
+    }).forEach(r => {
+      const key = `${r.id}_${today}`;
+      notified[key] = true;
+      write(STORAGE.notified, notified);
+      playReminderChime();
+      toast(`Dose due: ${r.medicine} (${r.dose})`, 'warn', 'Mark Taken', () => toggleDoseDone(r.id));
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('MedLens Dose Reminder', { body: `${r.medicine} · ${r.dose} (${r.food || 'As prescribed'})` }); } catch {}
+      }
+    });
+  }
+  setInterval(checkDueReminders, 20000);
+
+  /* ==================== HYBRID MEDICINE SEARCH ==================== */
+  function textOf(value) {
+    if (Array.isArray(value)) return value.filter(Boolean).join('\n\n');
+    return typeof value === 'string' ? value : '';
+  }
+  function sectionHtml(title, value) {
+    const txt = textOf(value);
+    return `<div class="result-section"><h4>${esc(title)}</h4><p class="${txt ? '' : 'missing'}">${txt ? esc(txt.slice(0, 3200)) : 'Not listed in this label record.'}</p></div>`;
+  }
+
+  async function approximateDrugNames(query) {
+    const url = `https://rxnav.nlm.nih.gov/REST/approximateTerm.json?term=${encodeURIComponent(query)}&maxEntries=8`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('RxNorm service unavailable');
+    const data = await r.json();
+    return (data.approximateGroup?.candidate || [])
+      .map(c => ({ name: c.name, rxcui: c.rxcui, score: Number(c.score || 0) }))
+      .filter(c => c.name)
+      .sort((a, b) => b.score - a.score);
+  }
+
+  async function fetchFdaLabel(name) {
+    const safe = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    const q = `(openfda.brand_name:"${safe}" OR openfda.generic_name:"${safe}" OR openfda.substance_name:"${safe}")`;
+    const url = `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(q)}&limit=3`;
+    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    let data = {};
+    try { data = await r.json(); } catch {}
+    if (!r.ok || !data.results?.length) throw new Error(data.error?.message || `No US FDA label record found (HTTP ${r.status}).`);
+    return data.results;
+  }
+
+  function renderLocalMonographCard(m, query) {
+    return `
+      <div class="card" style="margin-bottom:16px;border-color:color-mix(in srgb,var(--teal) 35%,var(--line))">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Instant Clinical Reference · ${esc(m.drugClass)}</div>
+            <h2 style="font-size:20px">${esc(m.generic)}</h2>
+            <div class="tiny" style="margin-top:4px">Common brands: <b>${esc(m.brands.join(', '))}</b></div>
+          </div>
+          <div class="row-actions">
+            <button class="btn secondary small" type="button" data-add-med-name="${esc(query)}" data-add-med-detail="${esc(m.generic + ' · ' + m.drugClass)}">＋ Add to my list</button>
+            <button class="btn ghost small" type="button" data-rem-med-name="${esc(query)}">⏰ Set reminder</button>
+          </div>
+        </div>
+        ${sectionHtml('Common Uses', m.uses)}
+        ${sectionHtml('How It Works (Mechanism)', m.mechanism)}
+        ${sectionHtml('Meal & Timing Guidance', m.foodTiming + '\n' + m.dosageGuidance)}
+        ${sectionHtml('Possible Side Effects', m.sideEffects)}
+        ${sectionHtml('Key Warnings & Precautions', m.warnings)}
+        ${sectionHtml('Notable Interactions', m.interactions)}
+      </div>`;
+  }
+
+  function bindSearchResultActions(container) {
+    container.querySelectorAll('[data-add-med-name]').forEach(b => {
+      b.addEventListener('click', () => addMedicine(b.dataset.addMedName, b.dataset.addMedDetail));
+    });
+    container.querySelectorAll('[data-rem-med-name]').forEach(b => {
+      b.addEventListener('click', () => {
+        $('remMed').value = b.dataset.remMedName;
+        showView('reminders');
+        $('remDose').focus();
+      });
+    });
+    container.querySelectorAll('[data-suggest-name]').forEach(b => {
+      b.addEventListener('click', () => {
+        $('medicineQuery').value = b.dataset.suggestName;
+        lookupMedicine(b.dataset.suggestName, b.dataset.suggestName);
+      });
+    });
+  }
+
+  async function lookupMedicine(query, selectedName = '') {
+    const result = $('medicineSearchResult');
+    const local = findLocalMed(selectedName || query);
+    $('searchBtn').disabled = true;
+
+    let html = '';
+    if (local) {
+      html += renderLocalMonographCard(local, selectedName || query);
+      html += `<div id="fdaLiveSection"><div class="empty" style="padding:16px">Fetching official live openFDA label data for <b>${esc(local.fdaQuery)}</b>…</div></div>`;
+      result.innerHTML = html;
+      bindSearchResultActions(result);
+    } else {
+      result.innerHTML = '<div class="empty">Searching RxNorm vocabulary & live openFDA product labels…</div>';
+    }
+
+    const fdaTarget = local ? local.fdaQuery : (selectedName || query);
+    const liveContainer = local ? $('fdaLiveSection') : result;
+
+    try {
+      let candidates = [];
+      if (!selectedName && !local) {
+        try { candidates = await approximateDrugNames(query); } catch {}
+      }
+      try {
+        const records = await fetchFdaLabel(fdaTarget);
+        const fdaHtml = records.map((r, i) => {
+          const f = r.openfda || {};
+          const brand = (f.brand_name || [])[0];
+          const generic = (f.generic_name || [])[0];
+          const mfr = (f.manufacturer_name || [])[0];
+          const title = brand || generic || fdaTarget;
+          return `
+            <div class="card" style="margin-bottom:13px;box-shadow:none">
+              <div class="card-head">
+                <div>
+                  <div class="eyebrow">Live openFDA Official Label #${i + 1}</div>
+                  <h2 style="font-size:18px">${esc(title)}</h2>
+                  <div class="tiny">${esc(generic || 'Generic not supplied')}${mfr ? ' · ' + esc(mfr) : ''}</div>
+                </div>
+                <div class="row-actions">
+                  <button class="btn secondary small" type="button" data-add-med-name="${esc(title)}" data-add-med-detail="${esc(generic || 'FDA label record')}">＋ Add to list</button>
+                  <button class="btn ghost small" type="button" data-rem-med-name="${esc(title)}">⏰ Remind</button>
+                </div>
+              </div>
+              ${sectionHtml('Indications & Usage', r.indications_and_usage || r.purpose)}
+              ${sectionHtml('Mechanism / Pharmacology', r.mechanism_of_action || r.clinical_pharmacology)}
+              ${sectionHtml('Dosage & Administration (Label)', r.dosage_and_administration)}
+              ${sectionHtml('Adverse Reactions', r.adverse_reactions)}
+              ${sectionHtml('Warnings & Precautions', r.warnings_and_cautions || r.warnings)}
+              ${sectionHtml('Drug Interactions', r.drug_interactions)}
+            </div>`;
+        }).join('');
+        liveContainer.innerHTML = fdaHtml;
+        bindSearchResultActions(liveContainer);
+      } catch (labelErr) {
+        if (local) {
+          liveContainer.innerHTML = `<div class="hint" style="margin-top:8px">Live openFDA label lookup unavailable (${esc(labelErr.message)}). Showing verified built-in clinical summary above.</div>`;
+        } else if (candidates.length) {
+          liveContainer.innerHTML = `
+            <div class="notice"><div class="nicon">ⓘ</div><div><strong>No exact FDA label found for “${esc(query)}”.</strong> Select a matching standardized drug name below:</div></div>
+            <div class="list" style="margin-top:12px">
+              ${candidates.slice(0, 7).map(c => `
+                <div class="list-row">
+                  <div><strong>${esc(c.name)}</strong><small>RxNorm match · ${Math.round(c.score)}% score · ID ${esc(c.rxcui)}</small></div>
+                  <button class="btn secondary small" type="button" data-suggest-name="${esc(c.name)}">Open label</button>
+                </div>`).join('')}
+            </div>`;
+          bindSearchResultActions(liveContainer);
+        } else {
+          liveContainer.innerHTML = `
+            <div class="empty">
+              <div class="big">ⓘ</div>
+              <b>No exact match found for “${esc(query)}”</b><br/>
+              Try searching the generic active ingredient printed below the brand name on your strip (e.g., <i>Paracetamol</i>, <i>Pantoprazole</i>, <i>Metformin</i>).<br/><br/>
+              <button class="btn secondary small" type="button" data-add-med-name="${esc(query)}" data-add-med-detail="Manually added medicine">＋ Still add “${esc(query)}” to my list</button>
+            </div>`;
+          bindSearchResultActions(liveContainer);
+        }
+      }
+    } finally {
+      $('searchBtn').disabled = false;
+    }
+  }
+
+  $('medicineSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $('medicineQuery').value.trim();
+    if (q) lookupMedicine(q);
+  });
+  document.querySelectorAll('[data-quick-search]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('medicineQuery').value = btn.dataset.quickSearch;
+      lookupMedicine(btn.dataset.quickSearch);
+    });
+  });
+
+  /* ==================== MEDICINE SCAN (OCR + CAMERA + ENHANCER) ==================== */
+  function setScanFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      $('ocrStatus').textContent = 'Please select an image file (JPG, PNG, WebP).';
+      $('runOcr').disabled = true;
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      $('ocrStatus').textContent = 'Image exceeds 12 MB limit.';
+      $('runOcr').disabled = true;
+      return;
+    }
+    if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+    currentScanFile = file;
+    currentPreviewUrl = URL.createObjectURL(file);
+    $('medicinePreview').src = currentPreviewUrl;
+    $('medicinePreview').style.display = 'block';
+    $('runOcr').disabled = false;
+    $('ocrText').value = '';
+    $('ocrDetectedChips').innerHTML = '';
+    $('ocrStatus').textContent = `Ready to scan: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+  }
+
+  $('medicineImage').addEventListener('change', (e) => setScanFile(e.target.files?.[0]));
+  const uploadZone = $('uploadZone');
+  ['dragenter', 'dragover'].forEach(evt => uploadZone.addEventListener(evt, (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(evt => uploadZone.addEventListener(evt, (e) => { e.preventDefault(); uploadZone.classList.remove('dragover'); }));
+  uploadZone.addEventListener('drop', (e) => setScanFile(e.dataTransfer.files?.[0]));
+
+  function stopCamera() {
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    $('cameraBox').style.display = 'none';
+  }
+  $('openCameraBtn').addEventListener('click', async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      toast('Live camera requires HTTPS & a supported browser. Use "Choose photo" instead.', 'warn');
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      $('cameraVideo').srcObject = cameraStream;
+      $('cameraBox').style.display = 'block';
+    } catch (err) {
+      toast(`Camera unavailable: ${err.message}`, 'warn');
+    }
+  });
+  $('closeCameraBtn').addEventListener('click', stopCamera);
+  $('capturePhotoBtn').addEventListener('click', () => {
+    const video = $('cameraVideo');
+    if (!video.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    canvas.toBlob((blob) => {
+      if (blob) setScanFile(new File([blob], `camera-scan-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+      stopCamera();
+    }, 'image/jpeg', 0.92);
+  });
+
+  async function preprocessImageForOcr(file) {
+    if (!$('enhanceOcr').checked) return file;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        const contrast = 1.45;
+        const intercept = 128 * (1 - contrast);
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const v = Math.max(0, Math.min(255, gray * contrast + intercept));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        c.toBlob(b => resolve(b || file), 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  function loadTesseract() {
+    return new Promise((resolve, reject) => {
+      if (window.Tesseract) return resolve(window.Tesseract);
+      const existing = document.querySelector('script[data-tesseract]');
+      if (existing) {
+        existing.addEventListener('load', () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR failed to init.')), { once: true });
+        existing.addEventListener('error', () => reject(new Error('OCR script failed to load.')), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.dataset.tesseract = 'true';
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR failed to init.'));
+      s.onerror = () => reject(new Error('Could not load OCR library. Check internet connection.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function detectMedsFromOcr(text) {
+    const norm = normalize(text);
+    const hits = [];
+    LOCAL_MEDS.forEach(m => {
+      const terms = [...m.brands, ...m.ingredients];
+      for (const t of terms) {
+        const nt = normalize(t);
+        if (nt.length >= 4 && norm.includes(nt)) { hits.push(t); break; }
+      }
+    });
+    const box = $('ocrDetectedChips');
+    if (hits.length) {
+      box.innerHTML = `<span class="tiny" style="align-self:center">Detected:</span>` +
+        hits.slice(0, 5).map(h => `<button class="chip" type="button" data-ocr-chip="${esc(h)}">💊 Search ${esc(h)}</button>`).join('');
+      box.querySelectorAll('[data-ocr-chip]').forEach(b => b.addEventListener('click', () => {
+        $('medicineQuery').value = b.dataset.ocrChip;
+        showView('search');
+        lookupMedicine(b.dataset.ocrChip);
+      }));
+    } else {
+      box.innerHTML = '';
+    }
+  }
+
+  $('runOcr').addEventListener('click', async () => {
+    if (!currentScanFile) return;
+    const progress = $('ocrProgress'), bar = $('ocrBar');
+    progress.style.display = 'block';
+    $('runOcr').disabled = true;
+    bar.style.width = '8%';
+    $('ocrStatus').textContent = 'Preparing image & loading OCR engine…';
+    try {
+      const [T, processed] = await Promise.all([loadTesseract(), preprocessImageForOcr(currentScanFile)]);
+      const langs = $('ocrLanguage').value;
+      let out;
+      try {
+        out = await T.recognize(processed, langs, {
+          logger: (m) => {
+            if (m.status) $('ocrStatus').textContent = `${m.status}${m.progress != null ? ' · ' + Math.round(m.progress * 100) + '%' : ''}`;
+            if (m.progress != null) bar.style.width = `${Math.max(10, Math.round(m.progress * 100))}%`;
+          }
+        });
+      } catch (firstErr) {
+        if (langs !== 'eng') {
+          $('ocrStatus').textContent = 'Selected language failed; retrying in English…';
+          out = await T.recognize(processed, 'eng');
+        } else throw firstErr;
+      }
+      const extracted = (out.data.text || '').trim();
+      $('ocrText').value = extracted;
+      bar.style.width = '100%';
+      if (extracted) {
+        $('ocrStatus').textContent = 'Text extracted! Verify spelling and strength before searching.';
+        detectMedsFromOcr(extracted);
+        toast('Medicine text extracted.', 'success');
+      } else {
+        $('ocrStatus').textContent = 'No readable text found. Try better lighting or disabling glare.';
+      }
+    } catch (err) {
+      $('ocrStatus').textContent = `Scan error: ${err.message}`;
+      toast(`OCR failed: ${err.message}`, 'danger');
+    } finally {
+      $('runOcr').disabled = false;
+      setTimeout(() => { progress.style.display = 'none'; bar.style.width = '0'; }, 1400);
+    }
+  });
+
+  $('copyOcr').addEventListener('click', async () => {
+    const text = $('ocrText').value.trim();
+    if (!text) { toast('Nothing to copy yet.', 'warn'); return; }
+    try { await navigator.clipboard.writeText(text); toast('Extracted text copied to clipboard.'); }
+    catch { toast('Clipboard unavailable in this browser.', 'warn'); }
+  });
+
+  $('searchOcr').addEventListener('click', () => {
+    const raw = $('ocrText').value.trim();
+    if (!raw) { toast('Scan an image or type the medicine name first.', 'warn'); return; }
+    const localMatch = findLocalMed(raw);
+    if (localMatch) {
+      const matchedBrand = localMatch.brands.find(b => normalize(raw).includes(normalize(b))) || localMatch.generic;
+      $('medicineQuery').value = matchedBrand;
+      showView('search');
+      lookupMedicine(matchedBrand);
+      return;
+    }
+    const lines = raw.split(/\n/).map(x => x.replace(/[^\p{L}\p{N} .+()-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(x => x.length >= 3);
+    if (!lines.length) { toast('Could not detect a medicine name. Edit the text box manually.', 'warn'); return; }
+    const best = lines.slice(0, 6).sort((a, b) => {
+      const score = x => (/[A-Za-z]{4,}/.test(x) ? 5 : 0) + (/\d/.test(x) ? 1 : 0) + (x.length <= 35 ? 2 : 0) - Math.max(0, x.length - 50) / 50;
+      return score(b) - score(a);
+    })[0];
+    $('medicineQuery').value = best.slice(0, 80);
+    showView('search');
+    lookupMedicine($('medicineQuery').value);
+  });
+
+  /* ==================== PRESCRIPTIONS (IndexedDB + INLINE MODAL) ==================== */
+  let dbPromise = null;
+  function openRxDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB not supported.'));
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('MedLensLocalFiles', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('prescriptions')) db.createObjectStore('prescriptions', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+  async function saveRx(record) {
+    const db = await openRxDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('prescriptions', 'readwrite');
+      tx.objectStore('prescriptions').put(record);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function getAllRx() {
+    const db = await openRxDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('prescriptions', 'readonly');
+      const req = tx.objectStore('prescriptions').getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function deleteRx(id) {
+    const db = await openRxDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('prescriptions', 'readwrite');
+      tx.objectStore('prescriptions').delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  async function renderRx() {
+    try {
+      rxDocs = await getAllRx();
+      $('statRx').textContent = rxDocs.length;
+      $('navRxBadge').textContent = rxDocs.length;
+      $('rxCount').textContent = `${rxDocs.length} file${rxDocs.length === 1 ? '' : 's'}`;
+      $('rxList').innerHTML = rxDocs.length
+        ? rxDocs.sort((a, b) => b.created - a.created).map(r => `
+          <div class="list-row">
+            <div>
+              <strong>${esc(r.title)}</strong>
+              <small>${esc(r.fileName)} · ${esc(displayDate(r.date))}</small>
+              ${r.note ? `<small>${esc(r.note)}</small>` : ''}
+            </div>
+            <div class="row-actions">
+              <button class="btn secondary small" type="button" data-open-rx="${esc(r.id)}">View</button>
+              <button class="btn danger small" type="button" data-delete-rx="${esc(r.id)}">×</button>
+            </div>
+          </div>`).join('')
+        : '<div class="empty"><div class="big">▤</div>No prescriptions uploaded yet.</div>';
+
+      $('rxList').querySelectorAll('[data-open-rx]').forEach(b => b.addEventListener('click', () => {
+        const item = rxDocs.find(x => x.id === b.dataset.openRx);
+        if (!item) return;
+        const url = URL.createObjectURL(item.blob);
+        const wrap = document.createElement('div');
+        if (item.blob.type === 'application/pdf') {
+          wrap.innerHTML = `<iframe src="${url}" style="width:100%;height:62vh;border:1px solid var(--line);border-radius:12px"></iframe>`;
+        } else {
+          wrap.innerHTML = `<img src="${url}" style="max-width:100%;max-height:64vh;display:block;margin:auto;border-radius:12px" alt="${esc(item.title)}" />`;
+        }
+        const dl = document.createElement('a');
+        dl.href = url;
+        dl.download = item.fileName || 'prescription';
+        dl.className = 'btn primary small';
+        dl.style.marginTop = '12px';
+        dl.textContent = '⬇ Download file';
+        wrap.appendChild(dl);
+        openModal(item.title, wrap);
+      }));
+
+      $('rxList').querySelectorAll('[data-delete-rx]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete this prescription from this browser?')) return;
+        await deleteRx(b.dataset.deleteRx);
+        renderRx();
+        toast('Prescription deleted.', 'warn');
+      }));
+    } catch (err) {
+      $('rxList').innerHTML = `<div class="empty">Prescription storage unavailable: ${esc(err.message)}</div>`;
+    }
+  }
+
+  $('rxForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = $('rxFile').files?.[0];
+    if (!file) return;
+    if (!(file.type === 'application/pdf' || file.type.startsWith('image/'))) {
+      toast('Select an image or PDF file.', 'warn'); return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      toast('File must be smaller than 15 MB.', 'warn'); return;
+    }
+    try {
+      await saveRx({
+        id: makeId(),
+        title: $('rxTitle').value.trim(),
+        fileName: file.name,
+        note: $('rxNote').value.trim(),
+        date: todayISO(),
+        created: Date.now(),
+        blob: file
+      });
+      e.target.reset();
+      renderRx();
+      toast('Prescription saved securely in this browser.', 'success');
+    } catch (err) {
+      toast(`Could not save file: ${err.message}`, 'danger');
+    }
+  });
+
+  /* ==================== PATIENT SAFETY VIEW ==================== */
+  function renderSafetyMeds() {
+    const el = $('safetyMeds');
+    el.innerHTML = meds.length
+      ? meds.map(m => `
+        <div class="list-row">
+          <div><strong>${esc(m.name)}</strong><small>${esc(m.detail || '')}</small></div>
+          <div class="row-actions">
+            <span class="pill">On list</span>
+            <button class="btn danger small" type="button" data-safety-del="${esc(m.id)}">×</button>
+          </div>
+        </div>`).join('')
+      : '<div class="empty">No medicines added yet.</div>';
+    el.querySelectorAll('[data-safety-del]').forEach(b => b.addEventListener('click', () => removeMedicine(b.dataset.safetyDel)));
+  }
+
+  $('addManualMed').addEventListener('click', () => {
+    const name = $('safetyNewMed').value.trim();
+    if (!name) { toast('Enter a medicine name first.', 'warn'); return; }
+    if (addMedicine(name)) $('safetyNewMed').value = '';
+  });
+  $('safetyNewMed').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('addManualMed').click(); } });
+
+  $('allergyInput').value = allergies;
+  $('allergyInput').addEventListener('input', () => {
+    allergies = $('allergyInput').value.trim();
+    write(STORAGE.allergies, allergies);
+    renderProfile();
+    renderDashboardSafetyBanner();
+  });
+
+  function runSafetyReview(showToast = true) {
+    allergies = $('allergyInput').value.trim();
+    write(STORAGE.allergies, allergies);
+    renderProfile();
+    renderDashboardSafetyBanner();
+
+    const r = analyzeSafety();
+    const out = $('safetyOutput');
+    let html = '';
+
+    if (r.allergyFlags.length) {
+      html += `<div class="safety-result danger"><strong>🚨 Allergy Conflict Detected</strong>${r.allergyFlags.map(esc).join('<br>')}</div>`;
+    }
+    if (r.saltOverlaps.length) {
+      html += `<div class="safety-result danger"><strong>⚠️ Duplicate Active Ingredient (Overdose Risk)</strong>${r.saltOverlaps.map(esc).join('<br>')}</div>`;
+    }
+    if (r.exactDupes.length) {
+      html += `<div class="safety-result danger"><strong>⚠️ Repeated Medicine Names</strong>${r.exactDupes.map(esc).join(', ')}</div>`;
+    }
+    if (r.interactions.length) {
+      r.interactions.forEach(pair => {
+        html += `<div class="safety-result ${pair.level}"><strong>${pair.level === 'danger' ? '🚨 High-Priority Interaction' : '⚠️ Interaction Caution'}</strong>${esc(pair.msg)}</div>`;
+      });
+    }
+    if (!r.hasIssues) {
+      html += `<div class="safety-result good"><strong>✓ No conflicts detected in educational check</strong>No duplicate names, known active-salt overlaps, allergy class matches, or listed interaction pairs were found across your ${meds.length} medicine(s).</div>`;
+    }
+    if (!allergies) {
+      html += `<div class="safety-result warn"><strong>No allergies listed</strong>Add known drug allergies above so MedLens can screen against them.</div>`;
+    }
+    html += `<div class="safety-result warn"><strong>Pharmacist verification required</strong>This built-in screener covers common clinical overlaps and high-priority pairs, not every possible drug-drug or disease interaction. Always confirm your full regimen with a doctor or pharmacist.</div>`;
+    out.innerHTML = html;
+    if (showToast) toast(r.hasIssues ? 'Safety alerts found — please review below.' : 'Safety check completed with no flags.', r.hasIssues ? 'danger' : 'success');
+  }
+  $('runSafety').addEventListener('click', () => runSafetyReview(true));
+
+  /* ==================== NEARBY PHARMACY (FIXED & DISTANCE SORTED) ==================== */
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  async function geocodeArea(area) {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(area)}`;
+    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error(`Area lookup failed (HTTP ${r.status}).`);
+    const d = await r.json();
+    if (!d.length) throw new Error('Area not found. Try a nearby town, sector, or PIN code.');
+    return { lat: Number(d[0].lat), lon: Number(d[0].lon), label: d[0].display_name };
+  }
+
+  async function fetchPharmacyElements(lat, lon) {
+    const q = `[out:json][timeout:25];(node[amenity=pharmacy](around:7000,${lat},${lon});way[amenity=pharmacy](around:7000,${lat},${lon});relation[amenity=pharmacy](around:7000,${lat},${lon}););out center tags 40;`;
+    const endpoints = [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://overpass.nchc.org.tw/api/interpreter'
+    ];
+    let lastError;
+    for (const endpoint of endpoints) {
+      try {
+        const r = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8', Accept: 'application/json' },
+          body: q,
+          signal: AbortSignal.timeout ? AbortSignal.timeout(22000) : undefined
+        });
+        if (!r.ok) throw new Error(`Map service HTTP ${r.status}`);
+        const d = await r.json();
+        return d.elements || [];
+      } catch (e) { lastError = e; }
+    }
+    throw new Error(lastError?.message || 'Pharmacy map services are temporarily busy.');
+  }
+
+  function renderPharmacies(items, lat, lon, label) {
+    const out = $('pharmacyResults');
+    const parsed = items.map(p => {
+      const t = p.tags || {};
+      const la = p.lat ?? p.center?.lat;
+      const lo = p.lon ?? p.center?.lon;
+      return {
+        name: t.name || t.brand || 'Local Pharmacy',
+        address: [t['addr:housenumber'], t['addr:street'], t['addr:suburb'], t['addr:city']].filter(Boolean).join(', ') || t['addr:full'] || 'Address not listed',
+        phone: t.phone || t['contact:phone'] || '',
+        opening: t.opening_hours || '',
+        lat: la,
+        lon: lo,
+        dist: Number.isFinite(la) && Number.isFinite(lo) ? haversineKm(lat, lon, la, lo) : Infinity
+      };
+    }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon))
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 20);
+
+    if (!parsed.length) {
+      out.innerHTML = `
+        <div class="empty">No pharmacies mapped in OpenStreetMap within 7 km of <b>${esc(label)}</b>.<br/><br/>
+        <a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacy/@${lat},${lon},14z">Search on Google Maps ↗</a></div>`;
+      return;
+    }
+
+    out.innerHTML = `<div class="hint" style="margin-bottom:6px">Showing ${parsed.length} nearest pharmacies around <b>${esc(label)}</b>:</div>` +
+      parsed.map(p => `
+        <div class="list-row">
+          <div>
+            <strong>${esc(p.name)}</strong>
+            <small>${esc(p.address)}</small>
+            ${p.phone ? `<small>📞 <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a></small>` : ''}
+            ${p.opening ? `<small>🕒 ${esc(p.opening)}</small>` : ''}
+          </div>
+          <div class="row-actions">
+            <span class="pill blue">${p.dist.toFixed(1)} km</span>
+            <a class="btn secondary small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">Directions ↗</a>
+          </div>
+        </div>`).join('') +
+      `<a class="btn ghost small" style="margin-top:8px;justify-self:start" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacy/@${lat},${lon},14z">View more on Google Maps ↗</a>`;
+  }
+
+  async function searchPharmaciesAt(lat, lon, label) {
+    $('pharmacyResults').innerHTML = '<div class="empty">Searching nearby pharmacies & sorting by distance…</div>';
+    try {
+      const items = await fetchPharmacyElements(lat, lon);
+      renderPharmacies(items, lat, lon, label);
+    } catch (err) {
+      $('pharmacyResults').innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn primary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacy/@${lat},${lon},14z">Open Google Maps Pharmacy Search ↗</a></div>`;
+    }
+  }
+
+  $('findPharmacies').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      $('pharmacyResults').innerHTML = '<div class="empty">Geolocation unavailable. Enter your city or PIN code above.</div>';
+      return;
+    }
+    $('pharmacyResults').innerHTML = '<div class="empty">Requesting location permission…</div>';
+    navigator.geolocation.getCurrentPosition(
+      pos => searchPharmaciesAt(pos.coords.latitude, pos.coords.longitude, 'your location'),
+      err => {
+        $('pharmacyResults').innerHTML = `<div class="empty">Location unavailable (${esc(err.message || 'permission denied')}). Enter your area or PIN code above instead.</div>`;
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+    );
+  });
+
+  async function triggerAreaPharmacySearch() {
+    const area = $('pharmacyArea').value.trim();
+    if (!area) { toast('Enter a city, sector or PIN code first.', 'warn'); return; }
+    $('pharmacyResults').innerHTML = '<div class="empty">Locating area on map…</div>';
+    try {
+      const place = await geocodeArea(area);
+      await searchPharmaciesAt(place.lat, place.lon, place.label);
+    } catch (err) {
+      $('pharmacyResults').innerHTML = `<div class="empty">${esc(err.message)}<br/><br/><a class="btn secondary small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacy+near+${encodeURIComponent(area)}">Search “${esc(area)}” on Google Maps ↗</a></div>`;
+    }
+  }
+  $('searchPharmacyArea').addEventListener('click', triggerAreaPharmacySearch);
+  $('pharmacyArea').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); triggerAreaPharmacySearch(); } });
+
+  /* ==================== VOICE & CONTEXT-AWARE AI ASSISTANT ==================== */
+  let recognition = null, lastAssistantText = '', lastAssistantLang = 'en-IN';
+  const voiceLang = () => $('voiceLanguage').value || 'en-IN';
+
+  function addChat(who, msg) {
+    const div = document.createElement('div');
+    div.className = `bubble ${who === 'You' ? 'user' : 'bot'}`;
+    div.innerHTML = `<span class="who">${esc(who)}</span>${esc(msg)}`;
+    const log = $('chatLog');
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    if (who === 'MedLens') { lastAssistantText = msg; lastAssistantLang = voiceLang(); }
+  }
+
+  async function getAssistantReply(q) {
+    const x = q.toLocaleLowerCase();
+    const hi = /[\u0900-\u097F]/.test(q) || voiceLang() === 'hi-IN';
+    const pa = /[\u0A00-\u0A7F]/.test(q) || voiceLang() === 'pa-IN';
+
+    if (/emergency|breath|swelling|unconscious|chest pain|आपात|सांस|ਬੇਹੋਸ਼|ਸਾਹ/.test(x)) {
+      return hi ? 'यदि सांस लेने में तकलीफ, चेहरे/गले में सूजन, बेहोशी या सीने में तेज दर्द है, तो तुरंत आपातकालीन चिकित्सा सहायता (108/112) लें।'
+        : pa ? 'ਜੇ ਸਾਹ ਲੈਣ ਵਿੱਚ ਦਿੱਕਤ, ਚਿਹਰੇ/ਗਲੇ ਦੀ ਸੋਜ ਜਾਂ ਬੇਹੋਸ਼ੀ ਹੋਵੇ ਤਾਂ ਤੁਰੰਤ ਐਮਰਜੈਂਸੀ ਮਦਦ (108/112) ਲਵੋ।'
+        : '🚨 If there is trouble breathing, face/throat swelling, fainting or severe chest pain, seek emergency medical care immediately (call 108 / 112 / local emergency). Do not wait for this chat.';
+    }
+
+    if (/my reminder|today.*dose|schedule|reminder.*today|आज की दवा/.test(x)) {
+      const today = todayISO();
+      const tList = reminders.filter(r => reminderActiveOnDate(r, today)).sort((a, b) => a.time.localeCompare(b.time));
+      if (!tList.length) return 'You have no dose reminders scheduled for today. Open "Dose Reminders" to add your prescribed schedule.';
+      return 'Today’s scheduled doses:\n' + tList.map(r => {
+        const status = done[`${r.id}_${today}`] ? '✓ Taken' : '⏳ Upcoming';
+        return `• ${r.time} — ${r.medicine} (${r.dose}, ${r.food || 'Anytime'}) [${status}]`;
+      }).join('\n');
+    }
+
+    if (/check.*safety|my safety|interaction|conflict|allergy/.test(x)) {
+      if (!meds.length) return 'Your medicine list is empty right now. Add medicines from the Dashboard or Medicine Search, then ask me to review them.';
+      const rep = analyzeSafety();
+      if (!rep.hasIssues) return `Your educational safety screen found no exact duplicates, hidden salt overlaps, allergy conflicts, or high-priority interaction pairs across your ${meds.length} saved medicine(s). Always confirm with your pharmacist.`;
+      const notes = [...rep.allergyFlags, ...rep.saltOverlaps, ...rep.interactions.map(i => i.msg)];
+      return `⚠️ Safety alerts found across your ${meds.length} saved medicines:\n• ${notes.join('\n• ')}\n\nPlease review these with your doctor or pharmacist before taking them together.`;
+    }
+
+    const drugMatch = q.match(/(?:what is|uses? of|use of|side effects? of|tell me about|about|info on)\s+(.+)/i);
+    const localDirect = findLocalMed(drugMatch ? drugMatch[1].replace(/[?.,!]+$/, '') : q);
+    if (localDirect) {
+      return `💊 ${localDirect.generic} (${localDirect.drugClass})\nCommon brands: ${localDirect.brands.join(', ')}\n\n• Uses: ${localDirect.uses}\n• Timing: ${localDirect.foodTiming}\n• Side effects: ${localDirect.sideEffects}\n• Key warning: ${localDirect.warnings}\n\nEducational summary only — verify dose and suitability with your prescriber.`;
+    }
+    if (drugMatch && drugMatch[1]) {
+      try {
+        const matches = await approximateDrugNames(drugMatch[1]);
+        if (matches.length) {
+          const recs = await fetchFdaLabel(matches[0].name);
+          const r = recs[0];
+          const use = textOf(r.indications_and_usage || r.purpose).slice(0, 600);
+          const fx = textOf(r.adverse_reactions).slice(0, 450);
+          return `Closest match: ${matches[0].name}\n\n• Label use: ${use || 'Not listed'}\n• Reported effects: ${fx || 'Not listed'}\n\nSource: openFDA label. Verify salt & strength on the pack.`;
+        }
+      } catch {}
+    }
+
+    if (/miss|missed|forgot|छूट|खुराक/.test(x)) {
+      return hi ? 'खुराक छूटने पर कभी भी दोगुनी खुराक न लें। यदि अगली खुराक का समय पास है, तो छूटी हुई खुराक छोड़ दें और नियमित समय पर जारी रखें — पक्की सलाह के लिए फार्मासिस्ट से पूछें।'
+        : 'If you miss a dose, do NOT double the next dose unless your doctor specifically instructed it. If it is close to your next scheduled time, skip the missed dose and resume your normal schedule. For insulin, blood thinners, or antibiotics, check with your pharmacist.';
+    }
+
+    if (/pharmacy|chemist|store|दवा दुकान|ਮੈਡੀਕਲ/.test(x)) {
+      return 'Open the "Nearby Pharmacy" tab from the sidebar to find chemists near your GPS location or PIN code sorted by distance.';
+    }
+
+    return hi ? 'मैं दवा के उपयोग, सावधानियां, आपकी आज की खुराक (reminders) और safety जांच में मदद कर सकता हूँ। किसी भी दवा का नाम लिखें (जैसे "Dolo 650" या "Pan-D")।'
+      : pa ? 'ਮੈਂ ਦਵਾਈਆਂ ਦੇ ਉਪਯੋਗ, ਸਾਵਧਾਨੀਆਂ ਅਤੇ ਅੱਜ ਦੀਆਂ ਖੁਰਾਕਾਂ (reminders) ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਕਿਸੇ ਦਵਾਈ ਦਾ ਨਾਮ ਲਿਖੋ।'
+      : 'Ask me about any medicine (e.g. "What is Dolo 650?", "Uses of Pan-D"), your doses ("What are my reminders today?"), or "Check my medicine safety". I provide educational guidance and cannot diagnose or prescribe.';
+  }
+
+  $('chatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = $('chatInput').value.trim();
+    if (!q) return;
+    addChat('You', q);
+    $('chatInput').value = '';
+    const btn = $('chatForm').querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const reply = await getAssistantReply(q);
+      addChat('MedLens', reply);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('[data-chat-q]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('chatInput').value = btn.dataset.chatQ;
+      $('chatForm').dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  });
+
+  $('clearChat').addEventListener('click', () => {
+    $('chatLog').innerHTML = '<div class="bubble bot"><span class="who">MedLens</span>Chat cleared. How can I help you with your medicines today?</div>';
+    lastAssistantText = '';
+  });
+
+  $('speakChat').addEventListener('click', () => {
+    if (!lastAssistantText) { toast('No assistant reply to read yet.', 'warn'); return; }
+    if (!('speechSynthesis' in window)) { toast('Speech output unsupported in this browser.', 'warn'); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(lastAssistantText);
+    u.lang = lastAssistantLang;
+    const prefix = lastAssistantLang.split('-')[0];
+    const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(prefix));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  });
+
+  $('startVoice').addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!window.isSecureContext) {
+      $('voiceStatus').textContent = 'Microphone requires HTTPS or localhost.';
+      toast('Open via HTTPS or localhost to use voice input.', 'warn');
+      return;
+    }
+    if (!SR) {
+      $('voiceStatus').textContent = 'Speech recognition not supported in this browser. Try Chrome or Edge.';
+      return;
+    }
+    try {
+      if (recognition) try { recognition.abort(); } catch {}
+      recognition = new SR();
+      recognition.lang = voiceLang();
+      recognition.interimResults = true;
+      recognition.onstart = () => {
+        $('voiceStatus').textContent = `Listening (${voiceLang()})… Speak clearly.`;
+        $('startVoice').disabled = true;
+        $('startVoice').classList.add('pulse');
+      };
+      recognition.onresult = (e) => {
+        const res = e.results[e.results.length - 1];
+        $('chatInput').value = res[0].transcript;
+        if (res.isFinal) {
+          $('voiceStatus').textContent = `Recognised: "${res[0].transcript}"`;
+          $('chatForm').dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      };
+      recognition.onerror = (e) => { $('voiceStatus').textContent = `Voice error: ${e.error}`; };
+      recognition.onend = () => {
+        $('startVoice').disabled = false;
+        $('startVoice').classList.remove('pulse');
+      };
+      recognition.start();
+    } catch (e) {
+      $('startVoice').disabled = false;
+      $('voiceStatus').textContent = `Could not start mic: ${e.message}`;
+    }
+  });
+  $('stopVoice').addEventListener('click', () => { if (recognition) try { recognition.stop(); } catch {} });
+
+  // Active Ingredient / Generic Explorer
+  $('alternativeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = $('alternativeQuery').value.trim();
+    const out = $('alternativeResult');
+    if (!q) return;
+
+    const local = findLocalMed(q);
+    if (local) {
+      out.innerHTML = `
+        <div class="safety-result good">
+          <strong>Active Salt: ${esc(local.generic)}</strong>
+          Class: ${esc(local.drugClass)}<br/>
+          Known equivalent brand examples containing the same salt(s): <b>${esc(local.brands.join(', '))}</b>.
+        </div>
+        <div class="notice" style="margin-top:10px"><div class="nicon">⚠</div><div>Confirm exact mg strength, dosage form and release type (e.g., SR/XR/DSR) with your pharmacist before substituting any brand.</div></div>`;
+      return;
+    }
+
+    out.innerHTML = '<div class="empty">Checking RxNorm generic vocabulary…</div>';
+    try {
+      const matches = await approximateDrugNames(q);
+      if (!matches.length) throw new Error('No RxNorm match found. Try the active ingredient name.');
+      const best = matches[0];
+      const resp = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui/${encodeURIComponent(best.rxcui)}/allrelated.json`);
+      const data = await resp.json();
+      const related = (data?.allRelatedGroup?.conceptGroup || [])
+        .flatMap(g => g.conceptProperties || [])
+        .filter(c => ['IN', 'SCD', 'SBD'].includes(c.tty))
+        .slice(0, 10);
+      out.innerHTML = `
+        <div class="safety-result warn"><strong>Closest standardized match: ${esc(best.name)}</strong>Verify exact active ingredient & strength with your pharmacist.</div>
+        <div class="result-section"><h4>Related RxNorm Concepts</h4><p>${related.length ? related.map(c => esc(c.name)).join('\n') : 'No related products returned.'}</p></div>`;
+    } catch (err) {
+      out.innerHTML = `<div class="empty">Could not identify salt for “${esc(q)}”: ${esc(err.message)}. Check the <a href="https://drugregistry.abdm.gov.in" target="_blank" rel="noopener">ABDM Drug Registry</a> or ask a pharmacist.</div>`;
+    }
+  });
+
+  /* ==================== DEMO DATA & JSON BACKUP/RESTORE ==================== */
+  $('btnLoadDemo').addEventListener('click', () => {
+    if ((meds.length || reminders.length) && !confirm('Load sample demo profile, medicines and reminders? (Existing items will be merged or updated.)')) return;
+    const today = todayISO();
+    profile = { name: 'Aarav Sharma', age: '34', blood: 'B+', conditions: 'Seasonal Allergic Rhinitis, Mild Acidity', emergency: 'Neha Sharma · +91 98765 43210' };
+    allergies = 'Penicillin';
+    meds = [
+      { id: makeId(), name: 'Pan-D', detail: 'Pantoprazole + Domperidone · PPI + Prokinetic Combination', addedAt: new Date().toISOString() },
+      { id: makeId(), name: 'Dolo 650', detail: 'Paracetamol (Acetaminophen) · Analgesic & Antipyretic', addedAt: new Date().toISOString() },
+      { id: makeId(), name: 'Montair LC', detail: 'Levocetirizine + Montelukast · Antihistamine + LTRA', addedAt: new Date().toISOString() }
+    ];
+    const r1 = makeId(), r2 = makeId(), r3 = makeId();
+    reminders = [
+      { id: r1, medicine: 'Pan-D', dose: '1 capsule', time: '07:30', food: 'Before meal', frequency: 'Daily', start: isoDateOffset(-5), note: '30 mins before breakfast' },
+      { id: r2, medicine: 'Dolo 650', dose: '1 tablet', time: '14:00', food: 'After meal', frequency: 'Daily', start: isoDateOffset(-5), note: 'Only if fever/pain persists' },
+      { id: r3, medicine: 'Montair LC', dose: '1 tablet', time: '21:30', food: 'After meal', frequency: 'Daily', start: isoDateOffset(-5), note: 'Take at bedtime' }
+    ];
+    done = {};
+    for (let o = -5; o <= -1; o++) {
+      const iso = isoDateOffset(o);
+      done[`${r1}_${iso}`] = true;
+      if (o !== -3) done[`${r2}_${iso}`] = true;
+      done[`${r3}_${iso}`] = true;
+    }
+    done[`${r1}_${today}`] = true;
+
+    write(STORAGE.profile, profile);
+    write(STORAGE.allergies, allergies);
+    write(STORAGE.meds, meds);
+    write(STORAGE.reminders, reminders);
+    write(STORAGE.done, done);
+    $('allergyInput').value = allergies;
+    refreshAll();
+    toast('Demo data loaded! Explore your interactive dashboard & adherence chart.', 'success');
+  });
+
+  $('btnExportData').addEventListener('click', () => {
+    const payload = { version: 2, exportedAt: new Date().toISOString(), profile, meds, reminders, allergies, done };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `medlens-backup-${todayISO()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('Backup JSON downloaded.', 'success');
+  });
+
+  $('importDataInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.profile) { profile = data.profile; write(STORAGE.profile, profile); }
+      if (Array.isArray(data.meds)) { meds = data.meds; write(STORAGE.meds, meds); }
+      if (Array.isArray(data.reminders)) { reminders = data.reminders; write(STORAGE.reminders, reminders); }
+      if (typeof data.allergies === 'string') { allergies = data.allergies; write(STORAGE.allergies, allergies); $('allergyInput').value = allergies; }
+      if (data.done && typeof data.done === 'object') { done = data.done; write(STORAGE.done, done); }
+      refreshAll();
+      toast('Backup restored successfully!', 'success');
+    } catch {
+      toast('Invalid backup JSON file.', 'danger');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  /* ==================== GOOGLE TRANSLATE (CLEAN HANDLING) ==================== */
+  $('siteLanguage').addEventListener('change', () => {
+    const lang = $('siteLanguage').value;
+    const voiceMap = { en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', ur: 'ur-IN' };
+    $('voiceLanguage').value = voiceMap[lang] || 'en-IN';
+    if (lang === 'en') {
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo) { combo.value = 'en'; combo.dispatchEvent(new Event('change')); }
+      return;
+    }
+    const apply = () => {
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo) { combo.value = lang; combo.dispatchEvent(new Event('change')); }
+    };
+    apply();
+    setTimeout(apply, 650);
+  });
+  window.googleTranslateElementInit = () => {
+    if (window.google?.translate?.TranslateElement) {
+      new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,hi,pa,bn,ta,te,mr,ur', autoDisplay: false }, 'google_translate_element');
+    }
+  };
+  const ts = document.createElement('script');
+  ts.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  ts.async = true;
+  document.head.appendChild(ts);
+
+  /* ==================== MASTER REFRESH & INIT ==================== */
+  function refreshAll() {
+    renderProfile();
+    renderMeds();
+    renderReminders();
+    renderDashboardSafetyBanner();
+  }
+
+  try {
+    populateBaseSuggestions();
+    refreshAll();
+    renderRx();
+    checkDueReminders();
+  } catch (err) {
+    console.error('MedLens init error:', err);
+    toast('Some local data could not be loaded cleanly.', 'warn');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      updateGreetingAndDate();
+      renderReminders();
+      checkDueReminders();
+    }
+  });
+})();
+</script>
+</body>
+</html>
